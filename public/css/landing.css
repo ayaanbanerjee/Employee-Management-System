@@ -1,0 +1,154 @@
+/* landing.css — improved responsive landing page */
+:root{
+  --bg-1: linear-gradient(180deg,#eef2ff 0%, #f7fafc 100%);
+  --accent: #0b85ff;
+  --accent-2: #066fdb;
+  --muted: #4b5563;
+  --card-bg: #ffffff;
+  --glass: rgba(255,255,255,0.7);
+  --container: 1180px;
+  --radius: 14px;
+  --shadow: 0 12px 40px rgba(11,23,41,0.08);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+/* reset */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg-1);color:#0b1220;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;line-height:1.5}
+
+/* utils */
+.container{width:94%;max-width:var(--container);margin:0 auto;padding:0 12px}
+
+/* topbar */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-bottom:1px solid rgba(16,24,40,0.06)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;height:74px;gap:12px}
+
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-text{font-weight:800;font-size:18px;color:#0b1220;letter-spacing:0.2px}
+.nav{display:flex;gap:18px;align-items:center}
+.nav.open{display:flex}
+.nav-link{color:#0b1220;text-decoration:none;font-size:15px;padding:8px 10px;border-radius:8px;transition:background .12s}
+.nav-link:hover{background:rgba(11,133,255,0.06)}
+
+.nav-toggle{display:none;background:none;border:0;font-size:22px;cursor:pointer;color:#0b1220}
+
+/* HERO */
+.hero{padding-top:120px;padding-bottom:60px}
+.hero-inner{display:grid;grid-template-columns:1fr 460px;gap:36px;align-items:center}
+.hero-copy{max-width:760px}
+.hero-title{font-size:clamp(28px,4.4vw,44px);margin-bottom:12px;font-weight:800;line-height:1.05}
+.hero-sub{color:var(--muted);font-size:18px;margin-bottom:20px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:10px;font-weight:700;text-decoration:none}
+.btn-primary{background:linear-gradient(180deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 12px 30px rgba(11,133,255,0.12)}
+.btn-outline{background:transparent;border:1px solid rgba(11,11,11,0.06);color:#0b1220}
+
+/* hero media mock */
+.hero-media .device-mock,.device-mock{width:100%;max-width:420px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0b1220,#0b1530);box-shadow:0 20px 50px rgba(10,20,40,0.12)}
+.device-mock{padding:18px;border-radius:14px}
+.mock-topbar{height:10px;background:rgba(255,255,255,0.03);border-radius:6px;margin-bottom:12px}
+.mock-body{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:10px}
+.mock-header{height:46px;background:rgba(255,255,255,0.03);border-radius:8px;margin-bottom:12px}
+.mock-form{display:flex;flex-direction:column;gap:8px}
+.mock-field{height:36px;background:rgba(255,255,255,0.04);border-radius:8px}
+.mock-button{height:36px;background:linear-gradient(180deg,#16a34a,#0b7f3d);border-radius:8px;margin-top:6px}
+
+/* FEATURES SECTION (new) */
+.features-section{padding:44px 0;background:transparent}
+.features-inner{max-width:1100px;margin:0 auto}
+.section-title{font-size:22px;margin-bottom:18px;font-weight:700;color:#0b1220}
+
+/* grid of feature cards */
+.features-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px;
+  align-items:start;
+}
+
+/* each card */
+.feature-card{
+  background:var(--card-bg);
+  padding:18px;
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  border:1px solid rgba(12,18,32,0.03);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-height:170px;
+}
+
+.feature-icon{
+  width:56px;
+  height:56px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(180deg,var(--accent),var(--accent-2));
+  box-shadow:0 8px 20px rgba(11,23,41,0.06);
+}
+
+.feature-title{
+  margin:0;
+  font-size:16px;
+  font-weight:700;
+  color:#0b1220;
+}
+
+.feature-desc{
+  margin:0;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.45;
+}
+
+/* ABOUT */
+.about{padding:56px 0;background:transparent}
+.about-inner{display:grid;grid-template-columns:1fr 320px;gap:28px;align-items:start}
+.about-card{background:var(--card-bg);padding:26px;border-radius:12px;box-shadow:var(--shadow);border:1px solid rgba(12,18,32,0.03)}
+.about-card h2{margin-bottom:10px}
+.features{list-style:none;margin:12px 0 0;padding-left:0;color:var(--muted)}
+.features li{margin-bottom:10px}
+
+/* aside visual */
+.about-visual{display:flex;flex-direction:column;gap:12px}
+.stat{background:#fff;border-radius:10px;padding:12px;box-shadow:0 10px 28px rgba(10,20,40,0.06);display:flex;align-items:center;gap:12px}
+.stat-num{font-weight:700;color:var(--accent);font-size:20px}
+.stat-text{color:var(--muted)}
+
+/* footer */
+.site-footer{padding:26px 0;border-top:1px solid rgba(12,18,32,0.04);margin-top:24px;background:transparent}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px}
+
+/* responsiveness */
+@media (max-width:1024px){
+  .hero-inner{grid-template-columns:1fr 360px}
+  .about-inner{grid-template-columns:1fr 280px}
+  .features-grid{gap:18px}
+}
+@media (max-width:820px){
+  .nav{position:fixed;top:74px;left:0;right:0;background:rgba(255,255,255,0.98);flex-direction:column;padding:12px;display:none}
+  .nav.open{display:flex}
+  .nav-toggle{display:block}
+  .hero-inner{grid-template-columns:1fr}
+  .hero{padding-top:100px}
+  .hero-media{order:-1;margin-bottom:18px}
+  .about-inner{grid-template-columns:1fr}
+  .footer-inner{flex-direction:column;gap:8px;text-align:center}
+
+  /* stack features in single column on small screens */
+  .features-grid{grid-template-columns:1fr}
+  .feature-card{flex-direction:row;gap:12px;align-items:center;min-height:auto}
+  .feature-icon{width:48px;height:48px}
+  .feature-title{font-size:15px}
+  .feature-desc{font-size:13px}
+}
+
+/* small */
+@media (max-width:420px){
+  .hero-title{font-size:24px}
+  .btn{padding:10px 14px}
+}

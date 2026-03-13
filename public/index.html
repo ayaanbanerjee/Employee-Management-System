@@ -1,0 +1,405 @@
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EMS Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css" />
+
+
+  </head>
+
+  <body>
+
+    <!-- 🔵 HEADER -->
+    <header class="topbar">
+
+      <!-- LEFT: LOGO -->
+      <div class="header-left">
+        <div class="logo-box" aria-hidden="false" title="EMS - Employee Management System" style="display:flex; align-items:center; gap:8px;">
+          <svg width="48" height="48" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="emsLogoTitle emsLogoDesc" style="flex-shrink:0;">
+            <title id="emsLogoTitle">EMS logo</title>
+            <desc id="emsLogoDesc">A shield with three stylized people and a check mark, with a signature-style EMS label — representing employee management, team and approvals.</desc>
+
+            <defs>
+              <linearGradient id="lgShield" x1="0" x2="1">
+                <stop offset="0" stop-color="#06b6d4"/>
+                <stop offset="1" stop-color="#7c3aed"/>
+              </linearGradient>
+              <linearGradient id="lgAccent" x1="0" x2="1">
+                <stop offset="0" stop-color="#10b981"/>
+                <stop offset="1" stop-color="#60a5fa"/>
+              </linearGradient>
+              <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.18"/>
+              </filter>
+            </defs>
+
+            <g filter="url(#shadow)">
+              <path d="M60 10 L100 28 L100 72 C100 88 82 104 60 116 C38 104 20 88 20 72 L20 28 Z"
+                fill="url(#lgShield)" stroke="#06202a" stroke-width="1.5" />
+            </g>
+
+            <path d="M60 18 L92 34 L92 66 C92 80 78 94 60 104 C42 94 28 80 28 66 L28 34 Z"
+              fill="rgba(255,255,255,0.06)" />
+
+            <!-- three people -->
+            <g transform="translate(36,44)">
+              <circle cx="0" cy="-6" r="6" fill="#ffffff" opacity="0.95"/>
+              <rect x="-8" y="2" rx="3" ry="3" width="16" height="12" fill="#ffffff" opacity="0.95"/>
+            </g>
+            <g transform="translate(60,36)">
+              <circle cx="0" cy="-6" r="8" fill="#ffffff" opacity="0.98"/>
+              <rect x="-10" y="4" rx="3" ry="3" width="20" height="14" fill="#ffffff" opacity="0.98"/>
+            </g>
+            <g transform="translate(84,44)">
+              <circle cx="0" cy="-6" r="6" fill="#ffffff" opacity="0.95"/>
+              <rect x="-8" y="2" rx="3" ry="3" width="16" height="12" fill="#ffffff" opacity="0.95"/>
+            </g>
+
+            <path d="M44 74 L56 88 L84 56"
+              fill="none" stroke="url(#lgAccent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+
+            <!-- signature EMS -->
+            <g transform="translate(16,84) scale(1)">
+              <path d="M28 4 C20 6, 12 6, 6 6" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.98"/>
+              <path d="M6 6 L28 6" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.98"/>
+              <path d="M36 4 C44 6, 52 6, 58 6" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.98"/>
+              <path d="M58 6 C50 6, 50 -4, 56 -8 C64 -12, 68 -2, 52 2" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.98"/>
+              <path d="M66 6 C74 6, 74 -4, 68 -8 C60 -12, 56 -2, 72 2" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.98"/>
+            </g>
+          </svg>
+
+          <span style="font-weight:700; font-size:16px; color:var(--text); letter-spacing:0.4px; user-select:none;">EMS</span>
+        </div>
+      </div>
+
+      <!-- CENTER TITLE -->
+      <div class="header-center">
+        <h1 class="header-title">Employee Management System</h1>
+      </div>
+
+      <!-- RIGHT: ACTIONS -->
+      <div class="header-right">
+        <span id="roleBadge" class="badge"></span>
+        <button id="themeToggle" class="btn ghost">🌓</button>
+        <button id="logoutBtn" class="btn danger">Logout</button>
+      </div>
+
+    </header>
+
+    <div class="layout">
+
+      <!-- 🔵 SIDEBAR -->
+      <aside id="sidebar" class="sidebar">
+        <nav>
+          <button class="tab-btn active" data-tab="employees">👥 Employees</button>
+          <button class="tab-btn admin-only" data-tab="departments">🏢 Departments & Roles</button>
+          <button class="tab-btn" data-tab="attendance">🗓️ Attendance</button>
+          <button class="tab-btn" data-tab="leaves">📝 Leaves</button>
+          <button class="tab-btn" data-tab="payroll">💰 Payroll</button>
+          <button class="tab-btn" data-tab="tasks">✅ Tasks</button>
+          <button class="tab-btn" data-tab="messages">💬 Messages</button>
+          <button class="tab-btn" data-tab="profile">👤 My Profile</button>
+          <button class="tab-btn" data-tab="analytics">📈 Analytics</button>
+        </nav>
+      </aside>
+
+      <!-- 🔵 MAIN CONTENT -->
+      <main class="content">
+
+        <!-- EMPLOYEES (Admin only – hidden for User via JS) -->
+        <section id="employees" class="tab active">
+          <div class="toolbar">
+            <input id="empSearch" class="input" type="search" placeholder="Search employees…">
+            <button id="addEmployeeBtn" class="btn primary admin-only">+ Add</button>
+            <button id="exportCsvBtn" class="btn ghost admin-only">Export</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table" id="employeeTable">
+              <thead>
+                <tr>
+                  <th>#</th><th>Photo</th><th>Name</th><th>Position</th><th>Dept</th><th>Joined</th><th>Email</th><th>Salary</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employeeTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- DEPARTMENTS -->
+        <section id="departments" class="tab">
+          <div class="grid-2">
+            <div class="panel">
+              <h3>Departments</h3>
+              <input id="deptName" class="input" placeholder="New Department">
+              <button id="addDeptBtn" class="btn primary">Add</button>
+              <ul id="deptList" class="list"></ul>
+            </div>
+
+            <div class="panel">
+              <h3>Roles</h3>
+              <select id="deptSelect" class="input"></select>
+              <input id="roleName" class="input" placeholder="New Role">
+              <button id="addRoleBtn" class="btn primary">Add Role</button>
+              <ul id="roleList" class="list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ATTENDANCE -->
+        <section id="attendance" class="tab">
+          <div class="grid-2">
+
+            <!-- Admin: global attendance -->
+            <div class="panel">
+              <h3>Mark Attendance</h3>
+              <form class="form">
+                <input id="attDate" class="input" type="date">
+                <select id="attEmployee" class="input"></select>
+                <div class="btn-row">
+                  <button id="timeInBtn" type="button" class="btn primary">Time In</button>
+                  <button id="timeOutBtn" type="button" class="btn ghost">Time Out</button>
+                  <button id="markAbsentBtn" type="button" class="btn danger">Mark Absent</button>
+                </div>
+              </form>
+
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr><th>Date</th><th>Employee</th><th>Status</th><th>In</th><th>Out</th><th>Action</th></tr>
+                  </thead>
+                  <tbody id="attendanceTable"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- User: self view -->
+            <div class="panel">
+              <h3>My Time Log</h3>
+
+              <div class="toolbar small-filters">
+                <input id="attMonthFilter" class="input" type="month">
+                <select id="attStatusFilter" class="input">
+                  <option value="">All Status</option>
+                  <option value="Present">Present</option>
+                  <option value="Absent">Absent</option>
+                  <option value="Half-day">Half-day</option>
+                  <option value="Leave">Leave</option>
+                  <option value="Late">Late</option>
+                </select>
+              </div>
+
+              <div class="btn-row" style="margin-bottom:8px;">
+                <button id="userPunchInBtn" type="button" class="btn primary">Punch In</button>
+                <button id="userPunchOutBtn" type="button" class="btn ghost">Punch Out</button>
+              </div>
+
+              <ul id="myTimeLog" class="list"></ul>
+
+              <form id="regForm" class="form">
+                <h4 class="muted-text">Request Attendance Correction</h4>
+                <input id="regDate" class="input" type="date">
+                <textarea id="regRemark" class="input" placeholder="Describe missing/wrong attendance"></textarea>
+                <button class="btn ghost" type="submit">Send Request</button>
+                <p class="muted-text">Your manager/admin will see this as a regularization request.</p>
+              </form>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- LEAVES -->
+        <section id="leaves" class="tab">
+          <div class="grid-2">
+
+            <div class="panel">
+              <h3>Apply Leave</h3>
+              <div id="leaveBalance" class="leave-balance"></div>
+
+              <form id="leaveForm" class="form">
+                <select id="leaveEmp" class="input"></select>
+                <input id="leaveFrom" class="input" type="date">
+                <input id="leaveTo" class="input" type="date">
+                <select id="leaveType" class="input">
+                  <option value="">-- Type --</option>
+                  <option>CL</option>
+                  <option>SL</option>
+                  <option>EL</option>
+                  <option>PL</option>
+                </select>
+                <textarea id="leaveReason" class="input" placeholder="Reason"></textarea>
+                <input id="leaveAttachment" class="input" placeholder="Attachment link (optional)">
+                <button class="btn primary">Submit</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <h3>Leave Requests</h3>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Emp</th><th>From</th><th>To</th><th>Type</th><th>Status</th><th>Remarks</th><th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="leaveTable"></tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- PAYROLL -->
+        <section id="payroll" class="tab">
+          <div class="panel">
+            <h3>Payroll</h3>
+
+            <form id="salaryForm" class="form">
+              <select id="salaryEmp" class="input"></select>
+              <input id="baseSalary" class="input" type="number" placeholder="Base Salary">
+              <input id="allowance" class="input" type="number" placeholder="Allowance">
+              <input id="deduction" class="input" type="number" placeholder="Deduction">
+              <button class="btn primary">Calculate</button>
+            </form>
+
+            <h2 id="netPay">₹0</h2>
+
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Date</th><th>Employee</th><th>Base</th><th>All</th><th>Ded</th><th>Net</th></tr></thead>
+                <tbody id="payslipTable"></tbody>
+              </table>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TASKS -->
+        <section id="tasks" class="tab">
+          <div class="grid-2">
+
+            <div class="panel">
+              <h3>Assign Task</h3>
+              <form id="taskForm" class="form">
+                <input id="taskTitle" class="input" placeholder="Task Title">
+                <select id="taskEmp" class="input"></select>
+                <input id="taskDeadline" class="input" type="date">
+                <input id="taskProgress" class="input" type="number" placeholder="Progress %">
+                <!-- submit button will be injected by JS if missing -->
+              </form>
+            </div>
+
+            <div class="panel">
+              <h3>Task Board</h3>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>Title</th><th>Employee</th><th>Deadline</th><th>Progress</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="taskTable"></tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- MESSAGES (Admin ↔ User instructions & replies) -->
+        <section id="messages" class="tab">
+          <div class="grid-2">
+            <div class="panel">
+              <h3>Send Message / Instruction</h3>
+              <form id="msgForm" class="form">
+                <select id="msgTo" class="input"></select>
+                <textarea id="msgText" class="input" placeholder="Write your message..."></textarea>
+                <button id="msgSendBtn" type="submit" class="btn primary">Send</button>
+              </form>
+              <p class="muted-text">
+                Admin: send instructions to all or specific employees.<br>
+                User: send queries/updates to admin.
+              </p>
+            </div>
+
+            <div class="panel">
+              <h3>Messages</h3>
+              <ul id="msgList" class="list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="profile" class="tab">
+          <div class="panel">
+            <h3>My Profile</h3>
+
+            <form id="profileForm" class="form">
+              <img id="profilePreview" class="avatar-lg" alt="profile picture">
+              <input id="profilePhoto" type="file" accept="image/*">
+
+              <input id="profileName" class="input" placeholder="Name">
+              <input id="profileEmail" class="input" placeholder="Email" type="email">
+              <input id="profilePosition" class="input" placeholder="Designation">
+              <input id="profileDept" class="input" placeholder="Department">
+              <input id="profilePhone" class="input" placeholder="Contact number">
+              <textarea id="profileAddress" class="input" placeholder="Address"></textarea>
+
+              <div class="btn-row" style="margin-top:10px;">
+                <button type="submit" class="btn primary">Update Profile</button>
+                <button type="button" id="viewCvBtn" class="btn ghost">View CV</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section id="analytics" class="tab">
+          <div class="grid-3">
+            <div class="panel">
+              <h3>Attendance Chart</h3>
+              <canvas id="chartAttendance" height="200"></canvas>
+            </div>
+            <div class="panel">
+              <h3>Department Chart</h3>
+              <canvas id="chartDept" height="200"></canvas>
+            </div>
+            <div class="panel">
+              <h3>Salary Chart</h3>
+              <canvas id="chartSalary" height="200"></canvas>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- EMPLOYEE MODAL -->
+    <div id="empModal" class="modal">
+      <div class="modal-card">
+        <h3 id="modalTitle">Add Employee</h3>
+        <button id="modalClose" class="btn danger">Close</button>
+        <form id="employeeForm" class="form">
+          <input type="hidden" id="empId">
+          <img id="empPreview" class="avatar-lg" alt="employee preview">
+          <input id="empPhoto" type="file" accept="image/*">
+          <input id="name" class="input" placeholder="Name" required>
+          <input id="email" class="input" placeholder="Email" type="email" required>
+          <input id="position" class="input" placeholder="Position">
+          <input id="department" class="input" placeholder="Department">
+          <input id="joined" class="input" type="date">
+          <input id="salary" class="input" type="number" placeholder="Salary">
+          <input id="cv" class="input" placeholder="CV / Resume link">
+
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="submit" class="btn primary">Save</button>
+            <button type="button" id="modalCancel" class="btn ghost">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/script.js"></script>
+
+  </body>
+  </html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login | Employee Management System</title>
+  <link rel="stylesheet" href="/css/login.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body>
+  <div class="bg-overlay h-screen w-full items-center justify-center" ></div>
+
+  <main class="container h-screen w-full items-center justify-center px[50px]">
+    <section class="card" role="dialog" aria-labelledby="loginTitle">
+      <h1 id="loginTitle" class="text-center">Login Page</h1>
+
+      <form id="loginForm" novalidate action="/login" method="post">
+        <label for="role">Login as:</label>
+        <select id="role" name="role" class="select text-black"  required>
+          <option value="user" class="text-black">User</option>
+          <option value="admin" class="text-black">Admin</option>
+        </select>
+
+        <label for="email">Email:</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Enter Email"
+          autocomplete="username"
+          required
+        />
+
+        <label for="password">Password:</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter Password"
+          autocomplete="current-password"
+          minlength="6"
+          required
+        />
+
+        <button type="submit" class="btn-primary">Log in</button>
+
+        <label class="agree">
+          <input type="checkbox" id="agree" />
+          <span>You are Agree with terms &amp; conditions</span>
+        </label>
+
+        <p class="error" id="errorMsg" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <footer class="mini-footer">© 2025 Employee Management System</footer>
+  </main>
+
+  <script src="login.js"></script>
+</body>
+</html>
