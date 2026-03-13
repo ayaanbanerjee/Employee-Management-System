@@ -96,6 +96,8 @@ const adminModel = require("./models/admin");
 const path = require("path");
 const mongoose = require("mongoose");
 
+mongoose.connect("mongodb+srv://banerjeeayan444_db_user:8a6o4Mcn4CURsnDj@cluster999.d2xy0iv.mongodb.net/?appName=Cluster999");
+
 /* ── DB MODELS ── */
 const deptSchema  = new mongoose.Schema({ name: String });
 const attSchema   = new mongoose.Schema({ date: String, emp: String, status: String, in: String, out: String });
