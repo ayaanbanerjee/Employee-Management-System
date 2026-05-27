@@ -98,7 +98,7 @@ const mongoose = require("mongoose");
 
 // mongoose.connect("mongodb+srv://banerjeeayan444_db_user:8a6o4Mcn4CURsnDj@cluster999.d2xy0iv.mongodb.net/?appName=Cluster999");
 
-mongoose.connect(process.env.MONGODB_URI) .then(() => console.log("✅ MongoDB connected"))
+mongoose.connect("mongodb://127.0.0.1:27017/emsDatabase").then(() => console.log("✅ MongoDB connected"))
   .catch(err => console.error("❌ DB Error:", err));
 /* ── DB MODELS ── */
 const deptSchema  = new mongoose.Schema({ name: String });
