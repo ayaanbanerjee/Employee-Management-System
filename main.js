@@ -96,10 +96,13 @@ const adminModel = require("./models/admin");
 const path = require("path");
 const mongoose = require("mongoose");
 
-// mongoose.connect("mongodb+srv://banerjeeayan444_db_user:8a6o4Mcn4CURsnDj@cluster999.d2xy0iv.mongodb.net/?appName=Cluster999");
+require('dotenv').config();
 
-mongoose.connect("mongodb://127.0.0.1:27017/emsDatabase").then(() => console.log("✅ MongoDB connected"))
+// ✅ Single connection using environment variable
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log("✅ MongoDB connected"))
   .catch(err => console.error("❌ DB Error:", err));
+
 /* ── DB MODELS ── */
 const deptSchema  = new mongoose.Schema({ name: String });
 const attSchema   = new mongoose.Schema({ date: String, emp: String, status: String, in: String, out: String });
@@ -117,17 +120,13 @@ const Pay   = mongoose.model("payslip",    paySchema);
 const Msg   = mongoose.model("message",    msgSchema);
 const Role  = mongoose.model("role",       roleSchema);
 
-mongoose.connect("mongodb://127.0.0.1:27017/emsDatabase")
-  .then(() => console.log("✅ MongoDB connected"))
-  .catch(err => console.error("❌ DB Error:", err));
-
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.set("view engine", "ejs");
 
 app.use(session({
-  secret: "ems_secret_key",
+  secret: process.env.SESSION_SECRET || "ems_secret_key",
   resave: false,
   saveUninitialized: false
 }));
@@ -308,9 +307,9 @@ app.put('/api/roles/:dept', requireAdmin, async (req, res) => {
 /* ══════════════════════════════════════════
    ATTENDANCE  /api/attendance
 ══════════════════════════════════════════ */
-app.get('/api/attendance',     requireAdmin, async (req, res) => { res.json(await Att.find().lean()); });
-app.post('/api/attendance',    requireAdmin, async (req, res) => { res.json(await Att.create(req.body)); });
-app.put('/api/attendance/:id', requireAdmin, async (req, res) => { res.json(await Att.findByIdAndUpdate(req.params.id, req.body, { new: true })); });
+app.get('/api/attendance',        requireAdmin, async (req, res) => { res.json(await Att.find().lean()); });
+app.post('/api/attendance',       requireAdmin, async (req, res) => { res.json(await Att.create(req.body)); });
+app.put('/api/attendance/:id',    requireAdmin, async (req, res) => { res.json(await Att.findByIdAndUpdate(req.params.id, req.body, { new: true })); });
 app.delete('/api/attendance/:id', requireAdmin, async (req, res) => { await Att.findByIdAndDelete(req.params.id); res.json({ success: true }); });
 
 /* ══════════════════════════════════════════
@@ -323,9 +322,9 @@ app.put('/api/leaves/:id', requireAdmin, async (req, res) => { res.json(await Le
 /* ══════════════════════════════════════════
    TASKS  /api/tasks
 ══════════════════════════════════════════ */
-app.get('/api/tasks',     requireAdmin, async (req, res) => { res.json(await Task.find().lean()); });
-app.post('/api/tasks',    requireAdmin, async (req, res) => { res.json(await Task.create(req.body)); });
-app.put('/api/tasks/:id', requireAdmin, async (req, res) => { res.json(await Task.findByIdAndUpdate(req.params.id, req.body, { new: true })); });
+app.get('/api/tasks',        requireAdmin, async (req, res) => { res.json(await Task.find().lean()); });
+app.post('/api/tasks',       requireAdmin, async (req, res) => { res.json(await Task.create(req.body)); });
+app.put('/api/tasks/:id',    requireAdmin, async (req, res) => { res.json(await Task.findByIdAndUpdate(req.params.id, req.body, { new: true })); });
 app.delete('/api/tasks/:id', requireAdmin, async (req, res) => { await Task.findByIdAndDelete(req.params.id); res.json({ success: true }); });
 
 /* ══════════════════════════════════════════
