@@ -21,12 +21,12 @@
           <option value="admin" class="text-black">Admin</option>
         </select>
 
-        <label for="email">Email:</label>
+        <label for="email">Username or Email:</label>
         <input
-          type="email"
+          type="text"
           id="email"
           name="email"
-          placeholder="Enter Email"
+          placeholder="Enter Username or Email"
           autocomplete="username"
           required
         />
@@ -38,16 +38,16 @@
           name="password"
           placeholder="Enter Password"
           autocomplete="current-password"
-          minlength="6"
+          minlength="8"
           required
         />
 
-        <button type="submit" class="btn-primary">Log in</button>
-
         <label class="agree">
-          <input type="checkbox" id="agree" />
+          <input type="checkbox" id="agree" name="agree" value="yes" />
           <span>You are Agree with terms &amp; conditions</span>
         </label>
+
+        <button type="submit" class="btn-primary">Log in</button>
 
         <p class="error" id="errorMsg" aria-live="polite"></p>
       </form>

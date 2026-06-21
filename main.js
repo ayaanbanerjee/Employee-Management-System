@@ -157,7 +157,9 @@ app.get('/user-dashboard', requireUser, (req, res) => {
 });
 
 app.post('/login', async (req, res) => {
-  const { role, email, password } = req.body;
+  const { role, email, password, agree } = req.body;
+
+  if (agree !== "yes") return res.send("You must agree to the terms & conditions.");
 
   if (role === "admin") {
     const adminData = await adminModel.findOne({ email, password });

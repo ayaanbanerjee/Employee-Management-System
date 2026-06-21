@@ -48,7 +48,7 @@ form{ display: grid; gap: 12px; }
 label{ font-size: 14px; color: var(--muted); }
 
 /* Inputs + select share the same look */
-input[type="email"],
+input[type="text"],
 input[type="password"],
 .select{
   width: 100%;

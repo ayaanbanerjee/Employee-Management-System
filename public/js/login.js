@@ -24,13 +24,14 @@ form.addEventListener("submit", (e) => {
     roleEl.focus();
     return;
   }
-  if (!email || !email.includes("@")) {
-    errorMsg.textContent = "Please enter a valid email address.";
+  if (!email) {
+    errorMsg.textContent = "Please enter your username or email.";
     emailEl.focus();
     return;
   }
-  if (!password || password.length < 6) {
-    errorMsg.textContent = "Password must be at least 6 characters.";
+  const pwdPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+  if (!pwdPattern.test(password)) {
+    errorMsg.textContent = "Password must be at least 8 characters and include uppercase, lowercase, number, and special character (@$!%*?&).";
     passEl.focus();
     return;
   }

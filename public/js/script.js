@@ -1321,10 +1321,10 @@ const $$ = s => document.querySelectorAll(s);
 
 /* ── API helpers ── */
 const api = {
-  get:    (url)       => fetch(url).then(r => r.json()),
-  post:   (url, data) => fetch(url, { method: "POST",   headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).then(r => r.json()),
-  put:    (url, data) => fetch(url, { method: "PUT",    headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).then(r => r.json()),
-  delete: (url)       => fetch(url, { method: "DELETE" }).then(r => r.json()),
+  get:    (url)       => fetch(url, { credentials: "include" }).then(r => r.json()),
+  post:   (url, data) => fetch(url, { method: "POST",   credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).then(r => r.json()),
+  put:    (url, data) => fetch(url, { method: "PUT",    credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).then(r => r.json()),
+  delete: (url)       => fetch(url, { method: "DELETE", credentials: "include" }).then(r => r.json()),
 };
 
 /* ── In-memory state (populated from server on load) ── */
@@ -1805,7 +1805,10 @@ function renderLeaves() {
       <td>${escapeHtml(l.status)}</td>
       <td>${escapeHtml(l.remark || "")}</td>
       <td>
-        ${CURRENT_ROLE === "admin" ? `<button class="btn primary" onclick="approveLeave('${l._id}')">Approve</button>` : `-`}
+        ${CURRENT_ROLE === "admin" && l.status === "Pending" ? `
+          <button class="btn primary" onclick="approveLeave('${l._id}')">Approve</button>
+          <button class="btn danger"  onclick="declineLeave('${l._id}')">Decline</button>
+        ` : escapeHtml(l.status)}
       </td>
     </tr>`).join("");
 }
@@ -1814,13 +1817,27 @@ async function approveLeave(lid) {
   if (CURRENT_ROLE !== "admin") return;
   const req = LEAVE.find(l => l._id === lid);
   if (!req) return;
-  const remark = prompt("Approver remarks:", req.remark || "");
+  const remark = prompt("Approver remarks (optional):", req.remark || "");
+  if (remark === null) return;
   const updated = await api.put(`/api/leaves/${lid}`, { status: "Approved", remark: remark || "" });
   Object.assign(req, updated);
   renderLeaves();
   renderLeaveBalance();
 }
 window.approveLeave = approveLeave;
+
+async function declineLeave(lid) {
+  if (CURRENT_ROLE !== "admin") return;
+  const req = LEAVE.find(l => l._id === lid);
+  if (!req) return;
+  const remark = prompt("Decline reason:", "");
+  if (remark === null) return;
+  const updated = await api.put(`/api/leaves/${lid}`, { status: "Declined", remark: remark || "" });
+  Object.assign(req, updated);
+  renderLeaves();
+  renderLeaveBalance();
+}
+window.declineLeave = declineLeave;
 
 const leaveForm = $("#leaveForm");
 if (leaveForm) {
@@ -1834,6 +1851,7 @@ if (leaveForm) {
     const reason     = $("#leaveReason").value.trim();
     const attachment = $("#leaveAttachment")?.value.trim() || "";
     if (!emp || !from || !to || !type) return alert("Fill all required fields");
+    if (!reason) return alert("Reason is required.");
 
     const doc = await api.post("/api/leaves", { emp, from, to, type, reason, attachment, status: "Pending", remark: "" });
     LEAVE.push(doc);
@@ -1870,13 +1888,81 @@ function renderPayslips() {
   if (!tbody) return;
   const myName = getCurrentUserName();
   let list = CURRENT_ROLE === "admin" ? PAY : PAY.filter(p => p.emp === myName);
-  if (!list.length) { tbody.innerHTML = `<tr><td colspan="6">No payslips.</td></tr>`; return; }
-  tbody.innerHTML = list.map(p => `
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="7">No payslips.</td></tr>`; return; }
+  tbody.innerHTML = list.map((p, i) => `
     <tr>
       <td>${escapeHtml(p.date)}</td><td>${escapeHtml(p.emp)}</td>
-      <td>${escapeHtml(String(p.base))}</td><td>${escapeHtml(String(p.allowance))}</td>
-      <td>${escapeHtml(String(p.deduction))}</td><td>${escapeHtml(String(p.net))}</td>
+      <td>₹${Number(p.base).toLocaleString()}</td><td>₹${Number(p.allowance).toLocaleString()}</td>
+      <td>₹${Number(p.deduction).toLocaleString()}</td><td><strong>₹${Number(p.net).toLocaleString()}</strong></td>
+      <td><button class="btn pdf" onclick="downloadPayslip(${i})">⬇ PDF</button></td>
     </tr>`).join("");
+}
+
+function downloadPayslip(idx) {
+  const myName = getCurrentUserName();
+  const list = CURRENT_ROLE === "admin" ? PAY : PAY.filter(p => p.emp === myName);
+  const p = list[idx];
+  if (!p) return;
+  const emp = EMP.find(e => e.name === p.emp) || {};
+  const html = buildPayslipHtml(p, emp);
+  printHtml(html);
+}
+window.downloadPayslip = downloadPayslip;
+
+function buildPayslipHtml(p, emp) {
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Payslip - ${p.emp} - ${p.date}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #1a1a2e; margin: 0; padding: 32px; }
+    .slip { max-width: 680px; margin: auto; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; }
+    .header { background: linear-gradient(135deg,#06b6d4,#7c3aed); color: #fff; padding: 24px 28px; }
+    .header h2 { margin: 0 0 4px; font-size: 22px; }
+    .header p  { margin: 0; font-size: 13px; opacity: .85; }
+    .body { padding: 24px 28px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; margin-bottom: 20px; }
+    .info-grid span { font-size: 13px; color: #555; }
+    .info-grid strong { font-size: 14px; color: #1a1a2e; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    th { background: #f4f6ff; text-align: left; padding: 9px 12px; font-size: 13px; border-bottom: 2px solid #e0e4f0; }
+    td { padding: 9px 12px; font-size: 13px; border-bottom: 1px solid #f0f0f0; }
+    .net-row td { font-weight: 700; font-size: 15px; background: #f4f6ff; }
+    .footer { background: #f9faff; padding: 14px 28px; font-size: 12px; color: #888; text-align: center; border-top: 1px solid #eee; }
+    @media print { body { padding: 0; } }
+  </style></head><body>
+  <div class="slip">
+    <div class="header">
+      <h2>EMS — Salary Slip</h2>
+      <p>Pay Period: ${escapeHtml(p.date)}</p>
+    </div>
+    <div class="body">
+      <div class="info-grid">
+        <span>Employee Name</span><strong>${escapeHtml(p.emp)}</strong>
+        <span>Designation</span><strong>${escapeHtml(emp.position || '—')}</strong>
+        <span>Department</span><strong>${escapeHtml(emp.department || '—')}</strong>
+        <span>Date of Joining</span><strong>${escapeHtml(emp.dateOfJoin ? String(emp.dateOfJoin).slice(0,10) : '—')}</strong>
+      </div>
+      <table>
+        <thead><tr><th>Earnings</th><th>Amount (₹)</th><th>Deductions</th><th>Amount (₹)</th></tr></thead>
+        <tbody>
+          <tr><td>Basic Salary</td><td>₹${Number(p.base).toLocaleString()}</td><td>Deductions</td><td>₹${Number(p.deduction).toLocaleString()}</td></tr>
+          <tr><td>Allowance</td><td>₹${Number(p.allowance).toLocaleString()}</td><td></td><td></td></tr>
+        </tbody>
+        <tfoot><tr class="net-row"><td colspan="3">Net Pay</td><td>₹${Number(p.net).toLocaleString()}</td></tr></tfoot>
+      </table>
+    </div>
+    <div class="footer">This is a system-generated payslip. © ${new Date().getFullYear()} Employee Management System</div>
+  </div>
+</body></html>`;
+}
+
+function printHtml(html) {
+  const iframe = document.createElement("iframe");
+  iframe.style.cssText = "position:fixed;top:-9999px;left:-9999px;width:800px;height:600px;border:0;";
+  document.body.appendChild(iframe);
+  iframe.contentDocument.open();
+  iframe.contentDocument.write(html);
+  iframe.contentDocument.close();
+  iframe.onload = () => { iframe.contentWindow.focus(); iframe.contentWindow.print(); setTimeout(() => iframe.remove(), 2000); };
 }
 
 const salaryForm = $("#salaryForm");

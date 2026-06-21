@@ -197,6 +197,15 @@ body.light {
 .btn.primary { background: var(--btn-primary); color: white; }
 .btn.danger { background: var(--btn-danger); color: white; }
 .btn.ghost { background: transparent; border: 1px solid var(--ghost-border); color: var(--text); }
+.btn.pdf   { background: #16a34a; color: #fff; }
+
+/* Payslip table fixed layout */
+.payslip-table { table-layout: fixed; width: 100%; }
+.payslip-table th, .payslip-table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+
+/* Task table fixed layout */
+.task-table { table-layout: fixed; width: 100%; }
+.task-table th, .task-table td { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* button-row */
 .btn-row { display:flex; gap:8px; margin-top:8px; }
