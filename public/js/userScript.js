@@ -195,8 +195,12 @@ if (leaveForm) {
     if (!to)   return alert("Select leave end date");
     if (!type) return alert("Select leave type");
     if (!reason) return alert("Reason is required.");
+    const fileInput = $("#leaveAttachment");
+    if (!fileInput || !fileInput.files[0]) return alert("Please attach a PDF or DOC document.");
+    const file = fileInput.files[0];
+    const attachmentName = file.name;
     const doc = await api.post("/api/user/leaves", {
-      emp: ME.name, from, to, type, reason, attachment, status: "Pending", remark: ""
+      emp: ME.name, from, to, type, reason, attachment: attachmentName, status: "Pending", remark: ""
     });
     LEAVE.push(doc);
     renderLeaves();
@@ -322,6 +326,28 @@ async function addProgress(tid) {
 window.addProgress = addProgress;
 
 /* ══════════════════════════════════════════
+   NOTIFICATION BADGE
+══════════════════════════════════════════ */
+let _lastSeenMsgCount = 0;
+
+function updateMsgBadge() {
+  const badge = $("#msgBadge");
+  if (!badge) return;
+  const unread = MSG.length - _lastSeenMsgCount;
+  if (unread > 0) {
+    badge.textContent = unread > 99 ? "99+" : unread;
+    badge.style.display = "inline-flex";
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+document.querySelector('.tab-btn[data-tab="messages"]')?.addEventListener("click", () => {
+  _lastSeenMsgCount = MSG.length;
+  updateMsgBadge();
+});
+
+/* ══════════════════════════════════════════
    MESSAGES
 ══════════════════════════════════════════ */
 function renderMessages() {
@@ -361,6 +387,7 @@ if (msgForm) {
     MSG.push(doc);
     if (txtEl) txtEl.value = "";
     renderMessages();
+    updateMsgBadge();
   });
 }
 
@@ -369,7 +396,6 @@ if (msgForm) {
 ══════════════════════════════════════════ */
 function loadProfile() {
   if (!ME) return;
-  $("#profilePreview").src    = ME.image    || "";
   $("#profileName").value     = ME.name     || "";
   $("#profileEmail").value    = ME.email    || "";
   $("#profilePosition").value = ME.position || "";
@@ -392,18 +418,6 @@ if (profileForm) {
     });
     Object.assign(ME, updated);
     alert("Profile updated.");
-  });
-
-  $("#profilePhoto")?.addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      $("#profilePreview").src = reader.result;
-      const updated = await api.put("/api/user/me", { image: reader.result });
-      Object.assign(ME, updated);
-    };
-    reader.readAsDataURL(file);
   });
 }
 
@@ -479,6 +493,7 @@ async function init() {
     renderPayslips();
     renderTasks();
     renderMessages();
+    updateMsgBadge();
 
     const roleBadge = $("#roleBadge");
     if (roleBadge) roleBadge.textContent = "Employee";

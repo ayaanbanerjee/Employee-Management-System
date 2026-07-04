@@ -1454,7 +1454,6 @@ async function editEmployee(eid) {
   openEmpModal(); // this now populates the department dropdown
   $("#modalTitle").textContent = "Edit Employee";
   $("#empId").value = emp._id;
-  $("#empPreview").src = emp.image || "";
   $("#name").value = emp.name || "";
   $("#email").value = emp.email || "";
   $("#position").value = emp.position || "";
@@ -2089,65 +2088,38 @@ if (taskForm) {
 }
 
 /* ══════════════════════════════════════════
-   PROFILE
+   PROFILE (Admin — shows session data)
 ══════════════════════════════════════════ */
 function loadMyProfile() {
-  const u = getCurrentUser();
-  if (!u) return;
-  $("#profilePreview").src    = u.image || "";
-  $("#profileName").value     = u.name  || "";
-  $("#profileEmail").value    = u.email || "";
-  $("#profilePosition").value = u.position || "";
-  $("#profileDept").value     = u.department || "";
-  $("#profilePhone").value    = u.phone || "";
-  $("#profileAddress").value  = u.address || "";
+  // Admin profile: show name/email from session (body data attributes)
+  const nameEl  = $("#adminProfileName");
+  const emailEl = $("#adminProfileEmail");
+  if (nameEl)  nameEl.textContent  = document.body.dataset.name  || CURRENT_EMAIL.split("@")[0] || "Admin";
+  if (emailEl) emailEl.textContent = CURRENT_EMAIL || "—";
 }
 
-const profileForm       = $("#profileForm");
-const profilePhotoInput = $("#profilePhoto");
-const profilePreview    = $("#profilePreview");
+/* ══════════════════════════════════════════
+   NOTIFICATION BADGE
+══════════════════════════════════════════ */
+let _lastSeenMsgCount = 0;
 
-if (profileForm) {
-  profileForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const u = getCurrentUser();
-    if (!u) return alert("No employee profile linked to your login.");
-    u.name       = $("#profileName").value.trim();
-    u.email      = $("#profileEmail").value.trim();
-    u.position   = $("#profilePosition").value.trim();
-    u.department = $("#profileDept").value.trim();
-    u.phone      = $("#profilePhone").value.trim();
-    u.address    = $("#profileAddress").value.trim();
-    await api.put(`/api/employees/${u._id}`, u);
-    renderEmployees();
-    alert("Profile updated.");
-  });
-
-  profilePhotoInput?.addEventListener("change", () => {
-    const file = profilePhotoInput.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      profilePreview.src = reader.result;
-      const u = getCurrentUser();
-      if (u) {
-        u.image = reader.result;
-        await api.put(`/api/employees/${u._id}`, { image: reader.result });
-        renderEmployees();
-      }
-    };
-    reader.readAsDataURL(file);
-  });
+function updateMsgBadge() {
+  const badge = $("#msgBadge");
+  if (!badge) return;
+  const unread = MSG.length - _lastSeenMsgCount;
+  if (unread > 0) {
+    badge.textContent = unread > 99 ? "99+" : unread;
+    badge.style.display = "inline-flex";
+  } else {
+    badge.style.display = "none";
+  }
 }
 
-const viewCvBtn = $("#viewCvBtn");
-if (viewCvBtn) {
-  viewCvBtn.addEventListener("click", () => {
-    const u = getCurrentUser();
-    if (!u || !u.resumeLink) return alert("No CV link saved.");
-    window.open(u.resumeLink, "_blank");
-  });
-}
+// Mark as read when Messages tab is opened
+document.querySelector('.tab-btn[data-tab="messages"]')?.addEventListener("click", () => {
+  _lastSeenMsgCount = MSG.length;
+  updateMsgBadge();
+});
 
 /* ══════════════════════════════════════════
    MESSAGES
@@ -2217,6 +2189,7 @@ if (msgForm) {
     MSG.push(doc);
     if (txtEl) txtEl.value = "";
     renderMessages();
+    updateMsgBadge();
     alert("Message sent.");
   });
 }
@@ -2258,8 +2231,6 @@ const addEmployeeBtn = $("#addEmployeeBtn");
 const modalClose    = $("#modalClose");
 const modalCancel   = $("#modalCancel");
 const employeeForm  = $("#employeeForm");
-const empPhotoInput = $("#empPhoto");
-const empPreview    = $("#empPreview");
 const modalTitleEl  = $("#modalTitle");
 
 function openEmpModal() {
@@ -2268,7 +2239,6 @@ function openEmpModal() {
   if (modalTitleEl) modalTitleEl.textContent = "Add Employee";
   employeeForm.reset();
   $("#empId").value = "";
-  if (empPreview) empPreview.src = "";
 
   // populate from DB, fallback to hardcoded if DB is empty
   const modalDeptEl = $("#department");
@@ -2288,7 +2258,6 @@ function closeEmpModal() {
   empModal.classList.remove("show");
   employeeForm.reset();
   $("#empId").value = "";
-  if (empPreview) empPreview.src = "";
 }
 
 addEmployeeBtn?.addEventListener("click", openEmpModal);
@@ -2305,50 +2274,30 @@ if (employeeForm) {
     const email = $("#email").value.trim();
     if (!name || !email) return alert("Name & email required");
 
-    const finalize = async (photoData) => {
-      const existing = EMP.find(e => e._id === eid);
-      const payload = {
-        name, email,
-        position:   $("#position").value.trim(),
-        department: $("#department").value.trim(),
-        joined:     $("#joined").value,
-        salary:     $("#salary").value,
-        image:      photoData || (existing?.image || ""),
-        resumeLink: $("#cv").value.trim(),
-        password:   $("#empPassword").value.trim(),
-        phone:      existing?.phone   || "",
-        address:    existing?.address || ""
-      };
-
-      if (existing) {
-        const updated = await api.put(`/api/employees/${eid}`, payload);
-        Object.assign(existing, updated);
-      } else {
-        const doc = await api.post("/api/employees", payload);
-        EMP.push(doc);
-      }
-
-      renderEmployees();
-      renderDepartments();
-      closeEmpModal();
+    const existing = EMP.find(e => e._id === eid);
+    const payload = {
+      name, email,
+      position:   $("#position").value.trim(),
+      department: $("#department").value.trim(),
+      joined:     $("#joined").value,
+      salary:     $("#salary").value,
+      resumeLink: $("#cv").value.trim(),
+      password:   $("#empPassword").value.trim(),
+      phone:      existing?.phone   || "",
+      address:    existing?.address || ""
     };
 
-    const f = empPhotoInput?.files?.[0];
-    if (f) {
-      const reader = new FileReader();
-      reader.onload = () => finalize(reader.result);
-      reader.readAsDataURL(f);
+    if (existing) {
+      const updated = await api.put(`/api/employees/${eid}`, payload);
+      Object.assign(existing, updated);
     } else {
-      finalize(empPreview?.src?.startsWith("data:") ? empPreview.src : "");
+      const doc = await api.post("/api/employees", payload);
+      EMP.push(doc);
     }
-  });
 
-  empPhotoInput?.addEventListener("change", (ev) => {
-    const f = ev.target.files[0];
-    if (!f) { if (empPreview) empPreview.src = ""; return; }
-    const reader = new FileReader();
-    reader.onload = () => { if (empPreview) empPreview.src = reader.result; };
-    reader.readAsDataURL(f);
+    renderEmployees();
+    renderDepartments();
+    closeEmpModal();
   });
 }
 
@@ -2399,6 +2348,7 @@ async function init() {
   renderLeaveBalance();
   refreshMsgToOptions();
   renderMessages();
+  updateMsgBadge();
 
   const roleBadge = document.getElementById("roleBadge");
   if (roleBadge) roleBadge.textContent = CURRENT_ROLE === "admin" ? "Admin" : "User";

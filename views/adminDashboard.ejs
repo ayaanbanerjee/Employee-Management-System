@@ -8,7 +8,7 @@
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     </head>
 
-    <body data-role="admin" data-email="<%= admin.email %>">
+    <body data-role="admin" data-email="<%= admin.email %>" data-name="<%= admin.name || 'Admin' %>">
 
         <!-- 🔵 HEADER -->
         <header class="topbar">
@@ -99,7 +99,7 @@
             <button class="tab-btn" data-tab="leaves">📝 Leaves</button>
             <button class="tab-btn" data-tab="payroll">💰 Payroll</button>
             <button class="tab-btn" data-tab="tasks">✅ Tasks</button>
-            <button class="tab-btn" data-tab="messages">💬 Messages</button>
+            <button class="tab-btn" data-tab="messages">💬 Messages <span id="msgBadge" class="notif-badge" style="display:none"></span></button>
             <button class="tab-btn" data-tab="profile">👤 My Profile</button>
             <button class="tab-btn" data-tab="analytics">📈 Analytics</button>
             </nav>
@@ -230,7 +230,6 @@
                     <option>PL</option>
                     </select>
                     <textarea id="leaveReason" class="input" placeholder="Reason (required)"></textarea>
-                    <input id="leaveAttachment" class="input" placeholder="Attachment link (optional)">
                     <button class="btn primary">Submit</button>
                 </form>
                 </div>
@@ -343,23 +342,11 @@
             <section id="profile" class="tab">
             <div class="panel">
                 <h3>My Profile</h3>
-
-                <form id="profileForm" class="form">
-                <img id="profilePreview" class="avatar-lg" alt="profile picture">
-                <input id="profilePhoto" type="file" accept="image/*">
-
-                <input id="profileName" class="input" placeholder="Name">
-                <input id="profileEmail" class="input" placeholder="Email" type="email">
-                <input id="profilePosition" class="input" placeholder="Designation">
-                <input id="profileDept" class="input" placeholder="Department">
-                <input id="profilePhone" class="input" placeholder="Contact number">
-                <textarea id="profileAddress" class="input" placeholder="Address"></textarea>
-
-                <div class="btn-row" style="margin-top:10px;">
-                    <button type="submit" class="btn primary">Update Profile</button>
-                    <button type="button" id="viewCvBtn" class="btn ghost">View CV</button>
+                <div id="adminProfileView" class="profile-info-grid">
+                  <div class="profile-row"><span class="profile-label">Name</span><span id="adminProfileName" class="profile-value">—</span></div>
+                  <div class="profile-row"><span class="profile-label">Email</span><span id="adminProfileEmail" class="profile-value">—</span></div>
+                  <div class="profile-row"><span class="profile-label">Role</span><span class="profile-value">Administrator</span></div>
                 </div>
-                </form>
             </div>
             </section>
 
@@ -391,8 +378,6 @@
             
             <form id="employeeForm" class="form">
             <input type="hidden" id="empId">
-            <img id="empPreview" class="avatar-lg" name= "" alt="employee preview">
-            <input id="empPhoto" type="file" name= "image" accept="image/*">
             <input id="name" class="input" name= "name" placeholder="Name" required>
             <input id="email" class="input" name= "email" placeholder="Email" type="email" required>
             <input id="position" class="input" name= "position" placeholder="Position">

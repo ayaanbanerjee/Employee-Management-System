@@ -5,49 +5,103 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Login | Employee Management System</title>
   <link rel="stylesheet" href="/css/login.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body>
-  <div class="bg-overlay h-screen w-full items-center justify-center" ></div>
 
-  <main class="container h-screen w-full items-center justify-center px[50px]">
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <main class="container">
     <section class="card" role="dialog" aria-labelledby="loginTitle">
-      <h1 id="loginTitle" class="text-center">Login Page</h1>
+
+      <!-- Brand -->
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lg1" x1="0" x2="1">
+                <stop offset="0" stop-color="#3b82f6"/>
+                <stop offset="1" stop-color="#6366f1"/>
+              </linearGradient>
+            </defs>
+            <path d="M60 10 L100 28 L100 72 C100 88 82 104 60 116 C38 104 20 88 20 72 L20 28 Z" fill="url(#lg1)"/>
+            <circle cx="60" cy="50" r="10" fill="#fff" opacity="0.95"/>
+            <rect x="44" y="64" rx="5" width="32" height="18" fill="#fff" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="loginTitle" class="brand-name">EMS</h1>
+          <p class="brand-sub">Employee Management System</p>
+        </div>
+      </div>
+      
+      <p class="card-tagline">Welcome back! Please sign in to continue.</p>
 
       <form id="loginForm" novalidate action="/login" method="post">
-        <label for="role">Login as:</label>
-        <select id="role" name="role" class="select text-black"  required>
-          <option value="user" class="text-black">User</option>
-          <option value="admin" class="text-black">Admin</option>
-        </select>
 
-        <label for="email">Username or Email:</label>
-        <input
-          type="text"
-          id="email"
-          name="email"
-          placeholder="Enter Username or Email"
-          autocomplete="username"
-          required
-        />
+        <!-- Role -->
+        <div class="field-group">
+          <label for="role">Sign in as</label>
+          <div class="select-wrap">
+            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <select id="role" name="role" required>
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+        </div>
 
-        <label for="password">Password:</label>
-        <input
-          type="password"
-          id="password"
-          name="password"
-          placeholder="Enter Password"
-          autocomplete="current-password"
-          minlength="8"
-          required
-        />
+        <!-- Email -->
+        <div class="field-group">
+          <label for="email">Username or Email</label>
+          <div class="input-wrap">
+            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <input type="text" id="email" name="email" placeholder="Enter username or email"
+              autocomplete="username" required />
+          </div>
+        </div>
 
+        <!-- Password -->
+        <div class="field-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input type="password" id="password" name="password" placeholder="Enter password"
+              autocomplete="current-password" minlength="8" required />
+            <button type="button" class="eye-btn" id="togglePwd" aria-label="Toggle password visibility">
+              <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Terms -->
         <label class="agree">
           <input type="checkbox" id="agree" name="agree" value="yes" />
-          <span>You are Agree with terms &amp; conditions</span>
+          <span>I agree to the <a href="#" class="link">Terms &amp; Conditions</a></span>
         </label>
 
-        <button type="submit" class="btn-primary">Log in</button>
+        <button type="submit" class="btn-primary">
+          <span>Sign In</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
 
         <p class="error" id="errorMsg" aria-live="polite"></p>
       </form>
@@ -56,6 +110,17 @@
     <footer class="mini-footer">© 2025 Employee Management System</footer>
   </main>
 
-  <script src="login.js"></script>
+  <script src="/js/login.js"></script>
+  <script>
+    document.getElementById('togglePwd').addEventListener('click', function () {
+      const pwd = document.getElementById('password');
+      const icon = document.getElementById('eyeIcon');
+      const show = pwd.type === 'password';
+      pwd.type = show ? 'text' : 'password';
+      icon.innerHTML = show
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    });
+  </script>
 </body>
 </html>

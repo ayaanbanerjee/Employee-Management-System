@@ -61,7 +61,7 @@
         <button class="tab-btn" data-tab="leaves">📝 Leaves</button>
         <button class="tab-btn" data-tab="payroll">💰 Payroll</button>
         <button class="tab-btn" data-tab="tasks">✅ Tasks</button>
-        <button class="tab-btn" data-tab="messages">💬 Messages</button>
+        <button class="tab-btn" data-tab="messages">💬 Messages <span id="msgBadge" class="notif-badge" style="display:none"></span></button>
         <button class="tab-btn" data-tab="profile">👤 My Profile</button>
         <button class="tab-btn" data-tab="analytics">📈 My Analytics</button>
       </nav>
@@ -127,7 +127,10 @@
                 <option>PL</option>
               </select>
               <textarea id="leaveReason" class="input" placeholder="Reason (required)"></textarea>
-              <input id="leaveAttachment" class="input" placeholder="Attachment link (optional)">
+              <label class="input-file-label">
+                <span>Attach Document (PDF/DOC) <small class="muted-text">required</small></span>
+                <input id="leaveAttachment" type="file" accept=".pdf,.doc,.docx" required>
+              </label>
               <button class="btn primary" type="submit">Submit</button>
             </form>
           </div>
@@ -216,8 +219,6 @@
         <div class="panel">
           <h3>My Profile</h3>
           <form id="profileForm" class="form">
-            <img id="profilePreview" class="avatar-lg" alt="profile picture">
-            <input id="profilePhoto" type="file" accept="image/*">
             <input id="profileName"     class="input" placeholder="Name">
             <input id="profileEmail"    class="input" placeholder="Email" type="email">
             <input id="profilePosition" class="input" placeholder="Designation">

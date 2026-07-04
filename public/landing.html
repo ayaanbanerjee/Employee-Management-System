@@ -57,7 +57,9 @@
             stroke-linejoin="round" opacity="0.95"/>
         </svg>
 
-        <span class="logo-text">EMS</span>
+        <span class="logo-text">EMS
+          <small>Employee Management System</small>
+        </span>
       </a>
 
       <!-- Nav -->
@@ -67,6 +69,7 @@
         <a class="nav-link" href="#features">Features</a>
         <a class="nav-link" href="#about">About</a>
         <a class="nav-link" href="/login">Login</a>
+        <a href="/login" class="btn btn-primary btn-nav">Get Started</a>
       </nav>
 
     </div>
@@ -74,9 +77,11 @@
 
   <!-- HERO -->
   <main class="hero">
+    <div class="hero-blob" aria-hidden="true"></div>
     <div class="container hero-inner">
       <div class="hero-copy">
-        <h1 class="hero-title">Employee Management System</h1>
+        <span class="eyebrow">✦ Smart. Simple. Secure.</span>
+        <h1 class="hero-title">Employee Management<br /><span class="accent-text">System</span></h1>
         <p class="hero-sub">
           A simple, fast and responsive solution to manage employees, attendance, leaves, payroll and tasks — built for growing teams.
         </p>
@@ -86,16 +91,99 @@
           <a href="#features" class="btn btn-outline">Features</a>
           <a href="#about" class="btn btn-outline">Learn More</a>
         </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-icon" aria-hidden="true">👥</span>
+            <div>
+              <div class="hero-stat-num">10+</div>
+              <div class="hero-stat-label">Companies</div>
+            </div>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-icon" aria-hidden="true">🧑‍🤝‍🧑</span>
+            <div>
+              <div class="hero-stat-num">100+</div>
+              <div class="hero-stat-label">Employees</div>
+            </div>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-icon" aria-hidden="true">📈</span>
+            <div>
+              <div class="hero-stat-num">99.9%</div>
+              <div class="hero-stat-label">Uptime</div>
+            </div>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-icon" aria-hidden="true">🎧</span>
+            <div>
+              <div class="hero-stat-num">24/7</div>
+              <div class="hero-stat-label">Support</div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- ⭐ ADDED IMAGE BESIDE THE HEADING -->
+      <!-- DASHBOARD MOCKUP -->
       <figure class="hero-media">
-        <img
-          src="images/PIC.png"
-          alt="Analytics Dashboard"
-          style="width:100%; max-width:460px; border-radius:14px; 
-                 object-fit:contain; display:block; box-shadow:0 18px 40px rgba(10,20,40,0.08);"
-        />
+        <div class="dash-mock" role="img" aria-label="EMS dashboard preview showing employee stats and attendance chart">
+          <div class="dash-sidebar">
+            <div class="dash-logo">EMS</div>
+            <div class="dash-nav">
+              <span class="dash-nav-item active">Dashboard</span>
+              <span class="dash-nav-item">Employees</span>
+              <span class="dash-nav-item">Attendance</span>
+              <span class="dash-nav-item">Leaves</span>
+              <span class="dash-nav-item">Payroll</span>
+              <span class="dash-nav-item">Tasks</span>
+              <span class="dash-nav-item">Reports</span>
+              <span class="dash-nav-item">Settings</span>
+            </div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-topbar">
+              <span class="dash-title">Dashboard</span>
+              <span class="dash-search">Search here…</span>
+            </div>
+            <div class="dash-cards">
+              <div class="dash-card">
+                <span class="dash-card-label">Total Employees</span>
+                <span class="dash-card-num">250</span>
+                <span class="dash-card-sub up">+12 this month</span>
+              </div>
+              <div class="dash-card">
+                <span class="dash-card-label">Attendance</span>
+                <span class="dash-card-num">94%</span>
+                <span class="dash-card-sub up">+5% this week</span>
+              </div>
+              <div class="dash-card">
+                <span class="dash-card-label">Pending Leaves</span>
+                <span class="dash-card-num">12</span>
+                <span class="dash-card-sub">+3 new requests</span>
+              </div>
+              <div class="dash-card">
+                <span class="dash-card-label">Payroll Status</span>
+                <span class="dash-card-num">100%</span>
+                <span class="dash-card-sub">Completed</span>
+              </div>
+            </div>
+            <div class="dash-lower">
+              <div class="dash-chart">
+                <span class="dash-chart-title">Attendance Overview</span>
+                <svg viewBox="0 0 260 90" class="dash-chart-svg" preserveAspectRatio="none">
+                  <polyline points="0,60 35,40 70,55 105,25 140,45 175,20 210,35 245,15"
+                    fill="none" stroke="#0b85ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="dash-activity">
+                <span class="dash-chart-title">Recent Activity</span>
+                <div class="dash-activity-row"><span class="dot"></span>John Doe checked in</div>
+                <div class="dash-activity-row"><span class="dot"></span>Sarah requested leave</div>
+                <div class="dash-activity-row"><span class="dot"></span>Task completed</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </figure>
 
     </div>
@@ -104,43 +192,79 @@
   <!-- FEATURES SECTION -->
   <section id="features" class="features-section">
     <div class="container features-inner">
-      <h2 class="section-title">Features</h2>
+      <div class="section-head">
+        <span class="eyebrow eyebrow-center">Features</span>
+        <h2 class="section-title">Everything you need to manage your workforce</h2>
+        <p class="section-sub">Powerful features designed to simplify HR operations and boost productivity.</p>
+      </div>
 
       <div class="features-grid" role="list">
 
         <article class="feature-card" role="listitem">
-          <div class="feature-icon">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="8" r="3.2" fill="#0b85ff"/>
-              <path d="M4 20c0-3.3 4.2-5.6 8-5.6s8 2.3 8 5.6" fill="#0b85ff"/>
+          <div class="feature-icon icon-blue">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="3.2" fill="#fff"/>
+              <path d="M4 20c0-3.3 4.2-5.6 8-5.6s8 2.3 8 5.6" fill="#fff"/>
             </svg>
           </div>
           <h3 class="feature-title">Employee Profiles</h3>
           <p class="feature-desc">Add and manage employee details including personal information and roles.</p>
         </article>
 
-        <article class="feature-card">
-          <div class="feature-icon">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="4" width="18" height="16" rx="2" fill="#0b85ff"/>
-              <path d="M8 8h.01M16 8h.01" stroke="#fff"/>
-              <path d="M7 13l2 2 5-5" stroke="#fff"/>
+        <article class="feature-card" role="listitem">
+          <div class="feature-icon icon-green">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="1.6"/>
+              <path d="M12 7v5l3 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
           </div>
           <h3 class="feature-title">Attendance Tracking</h3>
           <p class="feature-desc">Time-in/time-out, absences and leave requests tracking.</p>
         </article>
 
-        <article class="feature-card">
-          <div class="feature-icon">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="3" width="18" height="18" rx="3" fill="#0b85ff"/>
-              <path d="M8 10h8M8 14h8" stroke="#fff"/>
-              <circle cx="12" cy="7" r="1.2" fill="#fff"/>
+        <article class="feature-card" role="listitem">
+          <div class="feature-icon icon-orange">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="5" width="18" height="16" rx="2" stroke="#fff" stroke-width="1.6"/>
+              <path d="M3 10h18M8 3v4M16 3v4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
           </div>
           <h3 class="feature-title">Leave Management</h3>
           <p class="feature-desc">Manage leave types, balances and approval workflows.</p>
+        </article>
+
+        <article class="feature-card" role="listitem">
+          <div class="feature-icon icon-purple">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" fill="#fff" opacity="0.15"/>
+              <path d="M12 6v12M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.4c0 3-6 1.6-6 4.6 0 1.3 1.3 2.4 3 2.4s3-1.1 3-2.5"
+                stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="feature-title">Payroll Processing</h3>
+          <p class="feature-desc">Automate salary calculations and generate payroll.</p>
+        </article>
+
+        <article class="feature-card" role="listitem">
+          <div class="feature-icon icon-pink">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <rect x="5" y="4" width="14" height="17" rx="2" stroke="#fff" stroke-width="1.6"/>
+              <path d="M9 3h6v3H9z" fill="#fff"/>
+              <path d="M8 12h8M8 16h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="feature-title">Task Management</h3>
+          <p class="feature-desc">Assign tasks, track progress and improve team productivity.</p>
+        </article>
+
+        <article class="feature-card" role="listitem">
+          <div class="feature-icon icon-cyan">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M4 20V10M11 20V4M18 20v-7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="feature-title">Analytics Dashboard</h3>
+          <p class="feature-desc">Real-time insights and reports for better decision making.</p>
         </article>
 
       </div>
@@ -150,30 +274,102 @@
   <!-- ABOUT -->
   <section id="about" class="about">
     <div class="container about-inner">
-      <div class="about-card">
-        <h2>About EMS</h2>
-        <p>EMS centralizes HR workflows: profiles, attendance, leaves, payroll, tasks and analytics.</p>
+      <div class="about-copy">
+        <span class="eyebrow">About EMS</span>
+        <h2 class="about-title">Simplifying HR Operations<br />Empowering Your Team</h2>
+        <p class="about-desc">EMS centralizes HR workflows: profiles, attendance, leaves, payroll, tasks and analytics — all in one secure platform.</p>
 
-        <ul class="features">
-          <li>Manage employee profiles</li>
-          <li>Track attendance</li>
-          <li>Leave approval system</li>
-          <li>Payroll generation</li>
+        <ul class="check-list">
+          <li><span class="check-badge">✓</span>Manage employee profiles</li>
+          <li><span class="check-badge">✓</span>Track attendance in real-time</li>
+          <li><span class="check-badge">✓</span>Streamline leave approvals</li>
+          <li><span class="check-badge">✓</span>Automate payroll generation</li>
+          <li><span class="check-badge">✓</span>Boost team productivity</li>
         </ul>
       </div>
 
-      <aside class="about-visual">
-        <div class="stat"><div class="stat-num">✓</div><div class="stat-text">Easy to use</div></div>
-        <div class="stat"><div class="stat-num">⚡</div><div class="stat-text">Fast & lightweight</div></div>
-        <div class="stat"><div class="stat-num">🔒</div><div class="stat-text">Secure client-side demo</div></div>
-      </aside>
+      <div class="about-visual">
+        <div class="about-mock">
+          <div class="about-mock-topbar">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="about-mock-body">
+            <div class="about-mock-row" style="width:70%"></div>
+            <div class="about-mock-row" style="width:90%"></div>
+            <div class="about-mock-row" style="width:60%"></div>
+            <div class="about-mock-row" style="width:80%"></div>
+            <div class="about-mock-row" style="width:50%"></div>
+          </div>
+        </div>
+        <div class="float-card float-card-1">
+          <span class="float-label">Attendance Rate</span>
+          <span class="float-num">94%</span>
+          <span class="float-sub">This Week</span>
+        </div>
+        <div class="float-card float-card-2">
+          <span class="float-label">Leave Requests</span>
+          <span class="float-num">12</span>
+          <span class="float-sub">Pending Requests</span>
+        </div>
+        <div class="float-card float-card-3">
+          <span class="float-label">Payroll Completed</span>
+          <span class="float-num float-num-sm">100% <span class="check-circle">✓</span></span>
+          <span class="float-sub">This Month</span>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- FOOTER -->
   <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <span class="logo-text footer-logo">EMS</span>
+        <p>A simple, fast and responsive solution to manage your most valuable asset — your people.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="Twitter">𝕏</a>
+          <a href="#" aria-label="LinkedIn">in</a>
+          <a href="#" aria-label="Instagram">◎</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="/login">Login</a>
+        <a href="/login">Get Started</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Solutions</h4>
+        <a href="#">Attendance</a>
+        <a href="#">Leave Management</a>
+        <a href="#">Payroll</a>
+        <a href="#">Task Management</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#">Help Center</a>
+        <a href="#">Documentation</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Contact Us</a>
+      </div>
+
+      <div class="footer-col footer-newsletter">
+        <h4>Newsletter</h4>
+        <p>Subscribe to get updates and latest features.</p>
+        <form class="newsletter-form" onsubmit="return false;">
+          <input type="email" placeholder="Enter your email" aria-label="Email address" required />
+          <button type="submit" class="btn btn-primary">Subscribe</button>
+        </form>
+      </div>
+    </div>
+
     <div class="container footer-inner">
-      <div>© 2025 Employee Management System</div>
+      <div>© 2025 Employee Management System. All rights reserved.</div>
     </div>
   </footer>
 
