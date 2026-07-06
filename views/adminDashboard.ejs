@@ -120,7 +120,7 @@
                 <table class="table" id="employeeTable">
                 <thead>
                     <tr>
-                    <th>#</th><th>Photo</th><th>Name</th><th>Position</th><th>Dept</th><th>Joined</th><th>Email</th><th>Salary</th><th>Actions</th>
+                    <th>#</th><th>Name</th><th>Position</th><th>Dept</th><th>Joined</th><th>Email</th><th>Salary</th><th>Actions</th>
                     </tr>
                 </thead>
                 <tbody id="employeeTableBody"></tbody>
@@ -175,37 +175,7 @@
                 </div>
                 </div>
 
-                <!-- User: self view -->
-                <div class="panel">
-                <h3>My Time Log</h3>
 
-                <div class="toolbar small-filters">
-                    <input id="attMonthFilter" class="input" type="month">
-                    <select id="attStatusFilter" class="input">
-                    <option value="">All Status</option>
-                    <option value="Present">Present</option>
-                    <option value="Absent">Absent</option>
-                    <option value="Half-day">Half-day</option>
-                    <option value="Leave">Leave</option>
-                    <option value="Late">Late</option>
-                    </select>
-                </div>
-
-                <div class="btn-row" style="margin-bottom:8px;">
-                    <button id="userPunchInBtn" type="button" class="btn primary">Punch In</button>
-                    <button id="userPunchOutBtn" type="button" class="btn ghost">Punch Out</button>
-                </div>
-
-                <ul id="myTimeLog" class="list"></ul>
-
-                <form id="regForm" class="form">
-                    <h4 class="muted-text">Request Attendance Correction</h4>
-                    <input id="regDate" class="input" type="date">
-                    <textarea id="regRemark" class="input" placeholder="Describe missing/wrong attendance"></textarea>
-                    <button class="btn ghost" type="submit">Send Request</button>
-                    <p class="muted-text">Your manager/admin will see this as a regularization request.</p>
-                </form>
-                </div>
 
             </div>
             </section>
@@ -371,37 +341,218 @@
         </main>
         </div>
 
-        <!-- EMPLOYEE MODeL -->
+        <!-- EMPLOYEE MODAL -->
         <div id="empModal" class="modal">
-        <div class="modal-card">
-            <h3 id="modalTitle" class="text-center font-bold text-[#007BFF] text-[20px]">Add Employee</h3>
-            
+        <div class="modal-card" style="width:min(96vw,720px);max-height:90vh;overflow-y:auto;">
+            <h3 id="modalTitle" style="margin-bottom:16px;font-size:18px;font-weight:700;color:#3b82f6;">Add Employee</h3>
+
+            <!-- Section Tabs -->
+            <div class="emp-tabs">
+              <button type="button" class="emp-tab active" data-sec="basic">Basic Info</button>
+              <button type="button" class="emp-tab" data-sec="employment">Employment</button>
+              <button type="button" class="emp-tab" data-sec="professional">Professional</button>
+              <button type="button" class="emp-tab" data-sec="bank">Bank Details</button>
+            </div>
+
             <form id="employeeForm" class="form">
             <input type="hidden" id="empId">
-            <input id="name" class="input" name= "name" placeholder="Name" required>
-            <input id="email" class="input" name= "email" placeholder="Email" type="email" required>
-            <input id="position" class="input" name= "position" placeholder="Position">
-            <select id="department" class="input">
-                <option value="">-- Select Department --</option>
-                <option value="Human Resources (HR)">Human Resources (HR)</option>
-                <option value="Information Technology (IT)">Information Technology (IT)</option>
-                <option value="Finance / Accounts">Finance / Accounts</option>
-                <option value="Sales">Sales</option>
-                <option value="Marketing">Marketing</option>
-                <option value="Operations">Operations</option>
-                <option value="Customer Support">Customer Support</option>
-                <option value="Administration">Administration</option>
-                <option value="Research & Development (R&D)">Research & Development (R&D)</option>
-                <option value="Legal / Compliance">Legal / Compliance</option>
-            </select>
-            <input id="joined" class="input" name= "dateOfJoin" type="date" placeholder="Date of Join"  >
-            <input id="salary" class="input" name= "salary" type="number" placeholder="Salary">
-            <input id="cv" class="input" name= "resumeLink" placeholder="CV / Resume link">
-            <input id="empPassword" class="input" type="password" placeholder="Set Login Password">
 
-            <div style="display:flex; gap:8px; margin-top:10px;">
-                <button type="submit" class="btn primary">Save</button>
-                <button id="modalClose" class="btn danger">Close</button>
+            <!-- SECTION 1: Basic Information -->
+            <div class="emp-section active" id="sec-basic">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>Employee ID</label>
+                  <input id="employeeId" class="input" placeholder="Auto Generated" readonly style="background:#f1f5f9;">
+                </div>
+                <div class="form-field">
+                  <label>Full Name <span class="req">*</span></label>
+                  <input id="name" class="input" placeholder="Full name" required>
+                </div>
+                <div class="form-field">
+                  <label>Email <span class="req">*</span></label>
+                  <input id="email" class="input" type="email" placeholder="Email" required>
+                </div>
+                <div class="form-field">
+                  <label>Gender</label>
+                  <select id="gender" class="input">
+                    <option value="">-- Select --</option>
+                    <option>Male</option><option>Female</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Contact Number</label>
+                  <input id="phone" class="input" placeholder="Phone number">
+                </div>
+                <div class="form-field">
+                  <label>Date of Birth</label>
+                  <input id="dob" class="input" type="date">
+                </div>
+                <div class="form-field">
+                  <label>Blood Group</label>
+                  <select id="bloodGroup" class="input">
+                    <option value="">-- Select --</option>
+                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                    <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Marital Status</label>
+                  <select id="maritalStatus" class="input">
+                    <option value="">-- Select --</option>
+                    <option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Nationality</label>
+                  <input id="nationality" class="input" placeholder="e.g. Indian">
+                </div>
+                <div class="form-field">
+                  <label>Login Password</label>
+                  <input id="empPassword" class="input" type="password" placeholder="Set login password">
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 2: Employment Information -->
+            <div class="emp-section" id="sec-employment">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>Employee Code</label>
+                  <input id="employeeCode" class="input" placeholder="e.g. EMP-2024-001">
+                </div>
+                <div class="form-field">
+                  <label>Department</label>
+                  <select id="department" class="input">
+                    <option value="">-- Select Department --</option>
+                    <option>Human Resources (HR)</option>
+                    <option>Information Technology (IT)</option>
+                    <option>Finance / Accounts</option>
+                    <option>Sales</option><option>Marketing</option>
+                    <option>Operations</option><option>Customer Support</option>
+                    <option>Administration</option>
+                    <option>Research &amp; Development (R&amp;D)</option>
+                    <option>Legal / Compliance</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Designation</label>
+                  <input id="position" class="input" placeholder="e.g. Software Engineer">
+                </div>
+                <div class="form-field">
+                  <label>Employment Type</label>
+                  <select id="employmentType" class="input">
+                    <option value="">-- Select --</option>
+                    <option>Full-Time</option><option>Part-Time</option>
+                    <option>Contract</option><option>Intern</option><option>Freelance</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Work Location</label>
+                  <input id="workLocation" class="input" placeholder="e.g. Mumbai / Remote">
+                </div>
+                <div class="form-field">
+                  <label>Reporting Manager</label>
+                  <input id="reportingManager" class="input" placeholder="Manager name">
+                </div>
+                <div class="form-field">
+                  <label>Date of Joining</label>
+                  <input id="joined" class="input" type="date">
+                </div>
+                <div class="form-field">
+                  <label>Confirmation Date</label>
+                  <input id="confirmationDate" class="input" type="date">
+                </div>
+                <div class="form-field">
+                  <label>Employee Status</label>
+                  <select id="employeeStatus" class="input">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="On Leave">On Leave</option>
+                    <option value="Terminated">Terminated</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Salary (₹)</label>
+                  <input id="salary" class="input" type="number" placeholder="Monthly salary">
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 3: Professional Information -->
+            <div class="emp-section" id="sec-professional">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>Highest Qualification</label>
+                  <input id="qualification" class="input" placeholder="e.g. B.Tech, MBA">
+                </div>
+                <div class="form-field">
+                  <label>University / Institute</label>
+                  <input id="university" class="input" placeholder="University name">
+                </div>
+                <div class="form-field">
+                  <label>Passing Year</label>
+                  <input id="passingYear" class="input" placeholder="e.g. 2020">
+                </div>
+                <div class="form-field">
+                  <label>Skills</label>
+                  <input id="skills" class="input" placeholder="e.g. React, Node.js">
+                </div>
+                <div class="form-field">
+                  <label>Certifications</label>
+                  <input id="certifications" class="input" placeholder="e.g. AWS, PMP">
+                </div>
+                <div class="form-field">
+                  <label>Previous Company</label>
+                  <input id="prevCompany" class="input" placeholder="Last employer">
+                </div>
+                <div class="form-field">
+                  <label>Previous Designation</label>
+                  <input id="prevDesignation" class="input" placeholder="Last job title">
+                </div>
+                <div class="form-field">
+                  <label>Years of Experience</label>
+                  <input id="experience" class="input" placeholder="e.g. 3 years">
+                </div>
+                <div class="form-field" style="grid-column:1/-1">
+                  <label>Resume Link</label>
+                  <input id="cv" class="input" placeholder="Google Drive / Dropbox link">
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 4: Bank Details -->
+            <div class="emp-section" id="sec-bank">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>Account Holder Name</label>
+                  <input id="accountHolder" class="input" placeholder="As per bank records">
+                </div>
+                <div class="form-field">
+                  <label>Bank Name</label>
+                  <input id="bankName" class="input" placeholder="e.g. SBI, HDFC">
+                </div>
+                <div class="form-field">
+                  <label>Branch</label>
+                  <input id="branch" class="input" placeholder="Branch name">
+                </div>
+                <div class="form-field">
+                  <label>IFSC Code</label>
+                  <input id="ifsc" class="input" placeholder="e.g. SBIN0001234">
+                </div>
+                <div class="form-field">
+                  <label>Account Number</label>
+                  <input id="accountNumber" class="input" placeholder="Bank account number">
+                </div>
+                <div class="form-field">
+                  <label>UPI ID</label>
+                  <input id="upiId" class="input" placeholder="e.g. name@upi">
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:20px;justify-content:flex-end;">
+                <button type="submit" class="btn primary">Save Employee</button>
+                <button type="button" id="modalClose" class="btn danger">Cancel</button>
             </div>
             </form>
         </div>

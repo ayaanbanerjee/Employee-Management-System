@@ -69,7 +69,7 @@
         <a class="nav-link" href="#features">Features</a>
         <a class="nav-link" href="#about">About</a>
         <a class="nav-link" href="/login">Login</a>
-        <a href="/login" class="btn btn-primary btn-nav">Get Started</a>
+        <a href="#" class="btn btn-primary btn-nav" id="navGetStarted">Get Started</a>
       </nav>
 
     </div>
@@ -87,7 +87,7 @@
         </p>
 
         <div class="hero-ctas">
-          <a href="/login" class="btn btn-primary">Get Started</a>
+          <a href="#" class="btn btn-primary" id="heroGetStarted">Get Started</a>
           <a href="#features" class="btn btn-outline">Features</a>
           <a href="#about" class="btn btn-outline">Learn More</a>
         </div>
@@ -339,7 +339,7 @@
         <a href="#features">Features</a>
         <a href="#about">About</a>
         <a href="/login">Login</a>
-        <a href="/login">Get Started</a>
+        <a href="#" class="footer-get-started">Get Started</a>
       </div>
 
       <div class="footer-col">
@@ -373,6 +373,58 @@
     </div>
   </footer>
 
+  <!-- GET STARTED MODAL -->
+  <div id="getStartedModal" class="gs-overlay" role="dialog" aria-modal="true" aria-labelledby="gsTitle" style="display:none">
+    <div class="gs-card">
+      <button class="gs-close" id="gsClose" aria-label="Close">&times;</button>
+      <div class="gs-header">
+        <h2 id="gsTitle">Get Started with EMS</h2>
+        <p>Fill in your details and we'll get back to you shortly.</p>
+      </div>
+      <form id="gsForm" class="gs-form">
+        <div class="gs-field">
+          <label for="gsName">Full Name</label>
+          <input type="text" id="gsName" placeholder="Your full name" required />
+        </div>
+        <div class="gs-field">
+          <label for="gsEmail">Email Address</label>
+          <input type="email" id="gsEmail" placeholder="you@company.com" required />
+        </div>
+        <div class="gs-field">
+          <label for="gsPhone">Contact Number</label>
+          <input type="tel" id="gsPhone" placeholder="+91 XXXXX XXXXX" required />
+        </div>
+        <div class="gs-field">
+          <label for="gsCompany">Company Name</label>
+          <input type="text" id="gsCompany" placeholder="Your company name" required />
+        </div>
+        <div class="gs-field">
+          <label for="gsSector">Select Sector</label>
+          <select id="gsSector" required>
+            <option value="">-- Choose sector --</option>
+            <option>Information Technology</option>
+            <option>Finance &amp; Banking</option>
+            <option>Healthcare</option>
+            <option>Education</option>
+            <option>Manufacturing</option>
+            <option>Retail &amp; E-commerce</option>
+            <option>Logistics &amp; Supply Chain</option>
+            <option>Real Estate</option>
+            <option>Media &amp; Entertainment</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <p id="gsError" class="gs-error"></p>
+        <button type="submit" class="gs-submit">Send Enquiry</button>
+      </form>
+      <div id="gsSuccess" class="gs-success" style="display:none">
+        <div class="gs-success-icon">✓</div>
+        <h3>Thank you!</h3>
+        <p>Your enquiry has been sent. We'll reach out to you soon.</p>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const toggle = document.getElementById('navToggle');
@@ -386,8 +438,140 @@
           nav.classList.remove('open');
         }
       });
+
+      // Modal open/close
+      const modal   = document.getElementById('getStartedModal');
+      const gsClose = document.getElementById('gsClose');
+      const gsForm  = document.getElementById('gsForm');
+      const gsError = document.getElementById('gsError');
+      const gsSuccess = document.getElementById('gsSuccess');
+
+      function openModal() {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        gsForm.style.display = 'grid';
+        gsSuccess.style.display = 'none';
+        gsError.textContent = '';
+        gsForm.reset();
+      }
+      function closeModal() {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+      }
+
+      document.getElementById('navGetStarted').addEventListener('click', e => { e.preventDefault(); openModal(); });
+      document.getElementById('heroGetStarted').addEventListener('click', e => { e.preventDefault(); openModal(); });
+      document.querySelectorAll('.footer-get-started').forEach(el => el.addEventListener('click', e => { e.preventDefault(); openModal(); }));
+      gsClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+      // Form submit
+      gsForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        gsError.textContent = '';
+        const btn = gsForm.querySelector('.gs-submit');
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+        try {
+          const res = await fetch('/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name:    document.getElementById('gsName').value.trim(),
+              email:   document.getElementById('gsEmail').value.trim(),
+              phone:   document.getElementById('gsPhone').value.trim(),
+              company: document.getElementById('gsCompany').value.trim(),
+              sector:  document.getElementById('gsSector').value,
+            })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            gsForm.style.display = 'none';
+            gsSuccess.style.display = 'flex';
+          } else {
+            gsError.textContent = data.error || 'Something went wrong. Please try again.';
+          }
+        } catch {
+          gsError.textContent = 'Network error. Please try again.';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send Enquiry';
+        }
+      });
     })();
   </script>
+
+  <style>
+    .gs-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(15,23,42,0.55);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+    .gs-card {
+      background: #fff; border-radius: 16px;
+      width: min(92vw, 480px);
+      max-height: 90vh; overflow-y: auto;
+      padding: 36px 32px 28px;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+    }
+    .gs-close {
+      position: absolute; top: 14px; right: 18px;
+      background: none; border: none; font-size: 24px;
+      cursor: pointer; color: #64748b; line-height: 1;
+    }
+    .gs-close:hover { color: #0f172a; }
+    .gs-header { margin-bottom: 24px; }
+    .gs-header h2 { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 6px; }
+    .gs-header p  { font-size: 13px; color: #64748b; margin: 0; }
+    .gs-form { display: grid; gap: 14px; }
+    .gs-field { display: grid; gap: 5px; }
+    .gs-field label { font-size: 13px; font-weight: 600; color: #1e293b; }
+    .gs-field input,
+    .gs-field select {
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1e293b;
+      background: #f8fafc;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+      appearance: none;
+    }
+    .gs-field input:focus,
+    .gs-field select:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+      background: #fff;
+    }
+    .gs-submit {
+      margin-top: 4px; padding: 12px;
+      background: #3b82f6; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer;
+      transition: background .18s;
+    }
+    .gs-submit:hover { background: #2563eb; }
+    .gs-submit:disabled { opacity: .6; cursor: not-allowed; }
+    .gs-error { color: #ef4444; font-size: 13px; min-height: 16px; margin: 0; }
+    .gs-success {
+      display: flex; flex-direction: column;
+      align-items: center; text-align: center;
+      padding: 20px 0 10px; gap: 8px;
+    }
+    .gs-success-icon {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: #dcfce7; color: #16a34a;
+      font-size: 26px; display: grid; place-items: center;
+    }
+    .gs-success h3 { font-size: 18px; color: #0f172a; margin: 0; }
+    .gs-success p  { font-size: 14px; color: #64748b; margin: 0; }
+  </style>
 
 </body>
 </html>

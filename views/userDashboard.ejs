@@ -218,18 +218,73 @@
       <section id="profile" class="tab">
         <div class="panel">
           <h3>My Profile</h3>
-          <form id="profileForm" class="form">
-            <input id="profileName"     class="input" placeholder="Name">
-            <input id="profileEmail"    class="input" placeholder="Email" type="email">
-            <input id="profilePosition" class="input" placeholder="Designation">
-            <input id="profileDept"     class="input" placeholder="Department">
-            <input id="profilePhone"    class="input" placeholder="Contact number">
-            <textarea id="profileAddress" class="input" placeholder="Address"></textarea>
-            <div class="btn-row" style="margin-top:10px;">
-              <button type="submit" class="btn primary">Update Profile</button>
-              <button type="button" id="viewCvBtn" class="btn ghost">View CV</button>
+
+          <!-- Section Tabs -->
+          <div class="emp-tabs" style="margin-bottom:16px;">
+            <button type="button" class="emp-tab active" data-psec="pbasic">Basic Info</button>
+            <button type="button" class="emp-tab" data-psec="pemployment">Employment</button>
+            <button type="button" class="emp-tab" data-psec="pprofessional">Professional</button>
+            <button type="button" class="emp-tab" data-psec="pbank">Bank Details</button>
+          </div>
+
+          <!-- Basic -->
+          <div class="emp-section active" id="pbasic">
+            <div class="form-grid">
+              <div class="profile-field"><span class="profile-label">Employee ID</span><span class="profile-value" id="p_employeeId">—</span></div>
+              <div class="profile-field"><span class="profile-label">Full Name</span><span class="profile-value" id="p_name">—</span></div>
+              <div class="profile-field"><span class="profile-label">Email</span><span class="profile-value" id="p_email">—</span></div>
+              <div class="profile-field"><span class="profile-label">Gender</span><span class="profile-value" id="p_gender">—</span></div>
+              <div class="profile-field"><span class="profile-label">Contact</span><span class="profile-value" id="p_phone">—</span></div>
+              <div class="profile-field"><span class="profile-label">Date of Birth</span><span class="profile-value" id="p_dob">—</span></div>
+              <div class="profile-field"><span class="profile-label">Blood Group</span><span class="profile-value" id="p_bloodGroup">—</span></div>
+              <div class="profile-field"><span class="profile-label">Marital Status</span><span class="profile-value" id="p_maritalStatus">—</span></div>
+              <div class="profile-field"><span class="profile-label">Nationality</span><span class="profile-value" id="p_nationality">—</span></div>
             </div>
-          </form>
+          </div>
+
+          <!-- Employment -->
+          <div class="emp-section" id="pemployment">
+            <div class="form-grid">
+              <div class="profile-field"><span class="profile-label">Employee Code</span><span class="profile-value" id="p_employeeCode">—</span></div>
+              <div class="profile-field"><span class="profile-label">Department</span><span class="profile-value" id="p_department">—</span></div>
+              <div class="profile-field"><span class="profile-label">Designation</span><span class="profile-value" id="p_position">—</span></div>
+              <div class="profile-field"><span class="profile-label">Employment Type</span><span class="profile-value" id="p_employmentType">—</span></div>
+              <div class="profile-field"><span class="profile-label">Work Location</span><span class="profile-value" id="p_workLocation">—</span></div>
+              <div class="profile-field"><span class="profile-label">Reporting Manager</span><span class="profile-value" id="p_reportingManager">—</span></div>
+              <div class="profile-field"><span class="profile-label">Date of Joining</span><span class="profile-value" id="p_dateOfJoin">—</span></div>
+              <div class="profile-field"><span class="profile-label">Confirmation Date</span><span class="profile-value" id="p_confirmationDate">—</span></div>
+              <div class="profile-field"><span class="profile-label">Status</span><span class="profile-value" id="p_employeeStatus">—</span></div>
+              <div class="profile-field"><span class="profile-label">Salary</span><span class="profile-value" id="p_salary">—</span></div>
+            </div>
+          </div>
+
+          <!-- Professional -->
+          <div class="emp-section" id="pprofessional">
+            <div class="form-grid">
+              <div class="profile-field"><span class="profile-label">Qualification</span><span class="profile-value" id="p_qualification">—</span></div>
+              <div class="profile-field"><span class="profile-label">University</span><span class="profile-value" id="p_university">—</span></div>
+              <div class="profile-field"><span class="profile-label">Passing Year</span><span class="profile-value" id="p_passingYear">—</span></div>
+              <div class="profile-field"><span class="profile-label">Skills</span><span class="profile-value" id="p_skills">—</span></div>
+              <div class="profile-field"><span class="profile-label">Certifications</span><span class="profile-value" id="p_certifications">—</span></div>
+              <div class="profile-field"><span class="profile-label">Previous Company</span><span class="profile-value" id="p_prevCompany">—</span></div>
+              <div class="profile-field"><span class="profile-label">Prev Designation</span><span class="profile-value" id="p_prevDesignation">—</span></div>
+              <div class="profile-field"><span class="profile-label">Experience</span><span class="profile-value" id="p_experience">—</span></div>
+              <div class="profile-field"><span class="profile-label">Resume</span><span class="profile-value" id="p_resumeLink">—</span></div>
+            </div>
+          </div>
+
+          <!-- Bank -->
+          <div class="emp-section" id="pbank">
+            <div class="form-grid">
+              <div class="profile-field"><span class="profile-label">Account Holder</span><span class="profile-value" id="p_accountHolder">—</span></div>
+              <div class="profile-field"><span class="profile-label">Bank Name</span><span class="profile-value" id="p_bankName">—</span></div>
+              <div class="profile-field"><span class="profile-label">Branch</span><span class="profile-value" id="p_branch">—</span></div>
+              <div class="profile-field"><span class="profile-label">IFSC Code</span><span class="profile-value" id="p_ifsc">—</span></div>
+              <div class="profile-field"><span class="profile-label">Account Number</span><span class="profile-value" id="p_accountNumber">—</span></div>
+              <div class="profile-field"><span class="profile-label">UPI ID</span><span class="profile-value" id="p_upiId">—</span></div>
+            </div>
+          </div>
+
         </div>
       </section>
 

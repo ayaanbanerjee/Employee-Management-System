@@ -328,12 +328,13 @@ window.addProgress = addProgress;
 /* ══════════════════════════════════════════
    NOTIFICATION BADGE
 ══════════════════════════════════════════ */
-let _lastSeenMsgCount = 0;
+const MSG_SEEN_KEY = "ems_user_msg_seen";
 
 function updateMsgBadge() {
   const badge = $("#msgBadge");
   if (!badge) return;
-  const unread = MSG.length - _lastSeenMsgCount;
+  const seen   = parseInt(localStorage.getItem(MSG_SEEN_KEY) || "0", 10);
+  const unread = MSG.length - seen;
   if (unread > 0) {
     badge.textContent = unread > 99 ? "99+" : unread;
     badge.style.display = "inline-flex";
@@ -343,7 +344,7 @@ function updateMsgBadge() {
 }
 
 document.querySelector('.tab-btn[data-tab="messages"]')?.addEventListener("click", () => {
-  _lastSeenMsgCount = MSG.length;
+  localStorage.setItem(MSG_SEEN_KEY, MSG.length);
   updateMsgBadge();
 });
 
@@ -396,28 +397,51 @@ if (msgForm) {
 ══════════════════════════════════════════ */
 function loadProfile() {
   if (!ME) return;
-  $("#profileName").value     = ME.name     || "";
-  $("#profileEmail").value    = ME.email    || "";
-  $("#profilePosition").value = ME.position || "";
-  $("#profileDept").value     = ME.department || "";
-  $("#profilePhone").value    = ME.phone    || "";
-  $("#profileAddress").value  = ME.address  || "";
-}
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '—'; };
+  set('p_employeeId',     ME.employeeId);
+  set('p_name',          ME.name);
+  set('p_email',         ME.email);
+  set('p_gender',        ME.gender);
+  set('p_phone',         ME.phone);
+  set('p_dob',           ME.dob);
+  set('p_bloodGroup',    ME.bloodGroup);
+  set('p_maritalStatus', ME.maritalStatus);
+  set('p_nationality',   ME.nationality);
+  set('p_employeeCode',  ME.employeeCode);
+  set('p_department',    ME.department);
+  set('p_position',      ME.position);
+  set('p_employmentType',ME.employmentType);
+  set('p_workLocation',  ME.workLocation);
+  set('p_reportingManager', ME.reportingManager);
+  set('p_dateOfJoin',    ME.dateOfJoin ? String(ME.dateOfJoin).slice(0,10) : '');
+  set('p_confirmationDate', ME.confirmationDate);
+  set('p_employeeStatus',ME.employeeStatus);
+  set('p_salary',        ME.salary ? '₹' + Number(ME.salary).toLocaleString() : '');
+  set('p_qualification', ME.qualification);
+  set('p_university',    ME.university);
+  set('p_passingYear',   ME.passingYear);
+  set('p_skills',        ME.skills);
+  set('p_certifications',ME.certifications);
+  set('p_prevCompany',   ME.prevCompany);
+  set('p_prevDesignation',ME.prevDesignation);
+  set('p_experience',    ME.experience);
+  set('p_resumeLink',    ME.resumeLink);
+  set('p_accountHolder', ME.accountHolder);
+  set('p_bankName',      ME.bankName);
+  set('p_branch',        ME.branch);
+  set('p_ifsc',          ME.ifsc);
+  set('p_accountNumber', ME.accountNumber);
+  set('p_upiId',         ME.upiId);
 
-const profileForm = $("#profileForm");
-if (profileForm) {
-  profileForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const updated = await api.put("/api/user/me", {
-      name:       $("#profileName").value.trim(),
-      email:      $("#profileEmail").value.trim(),
-      position:   $("#profilePosition").value.trim(),
-      department: $("#profileDept").value.trim(),
-      phone:      $("#profilePhone").value.trim(),
-      address:    $("#profileAddress").value.trim(),
+  // profile section tab switching
+  document.querySelectorAll('.emp-tab[data-psec]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.emp-tab[data-psec]').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('#profile .emp-section').forEach(s => s.classList.remove('active'));
+      const sec = document.getElementById(tab.dataset.psec);
+      if (sec) sec.classList.add('active');
     });
-    Object.assign(ME, updated);
-    alert("Profile updated.");
   });
 }
 

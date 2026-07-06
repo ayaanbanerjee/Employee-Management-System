@@ -90,6 +90,7 @@
 
 const express = require('express');
 const session = require('express-session');
+const nodemailer = require('nodemailer');
 const app = express();
 const userModel = require("./models/user");
 const adminModel = require("./models/admin");
@@ -133,7 +134,7 @@ app.use(session({
 
 /* ── MIDDLEWARE ── */
 function requireAdmin(req, res, next) {
-  if (!req.session.admin) return res.status(401).json({ error: "Unauthorized" });
+  if (!req.session.admin) return res.redirect('/login');
   next();
 }
 
@@ -159,7 +160,7 @@ app.get('/user-dashboard', requireUser, (req, res) => {
 app.post('/login', async (req, res) => {
   const { role, email, password, agree } = req.body;
 
-  if (agree !== "yes") return res.send("You must agree to the terms & conditions.");
+  if (agree !== "yes") return res.redirect('/login?error=agree');
 
   if (role === "admin") {
     const adminData = await adminModel.findOne({ email, password });
@@ -167,7 +168,7 @@ app.post('/login', async (req, res) => {
       req.session.admin = { id: adminData._id, email: adminData.email, name: adminData.name || "Admin" };
       return res.redirect('/dashboard');
     }
-    return res.send("Invalid credentials");
+    return res.redirect('/login?error=invalid');
   }
 
   if (role === "user") {
@@ -176,10 +177,10 @@ app.post('/login', async (req, res) => {
       req.session.user = { id: userData._id, email: userData.email, name: userData.name };
       return res.redirect('/user-dashboard');
     }
-    return res.send("Invalid credentials");
+    return res.redirect('/login?error=invalid');
   }
 
-  res.send("Invalid role selected");
+  res.redirect('/login?error=invalid');
 });
 
 app.get('/logout', (req, res) => {
@@ -252,17 +253,16 @@ app.get('/api/employees', requireAdmin, async (req, res) => {
 });
 
 app.post('/api/employees', requireAdmin, async (req, res) => {
-  const { name, email, position, department, joined, salary, photo, cv, phone, address, password } = req.body;
-  if (!name || !email) return res.status(400).json({ error: "Name & email required" });
-  const emp = await userModel.create({ name, email, position, department, dateOfJoin: joined, salary, image: photo, resumeLink: cv, phone, address, password });
+  if (!req.body.name || !req.body.email) return res.status(400).json({ error: "Name & email required" });
+  // auto-generate employeeId
+  const count = await userModel.countDocuments();
+  req.body.employeeId = req.body.employeeId || `EMP${String(count + 1).padStart(4, '0')}`;
+  const emp = await userModel.create(req.body);
   res.json(emp);
 });
 
 app.put('/api/employees/:id', requireAdmin, async (req, res) => {
-  const { name, email, position, department, joined, salary, photo, cv, phone, address, password } = req.body;
-  const emp = await userModel.findByIdAndUpdate(req.params.id, {
-    name, email, position, department, dateOfJoin: joined, salary, image: photo, resumeLink: cv, phone, address, password
-  }, { new: true });
+  const emp = await userModel.findByIdAndUpdate(req.params.id, req.body, { new: true });
   res.json(emp);
 });
 
@@ -340,5 +340,48 @@ app.post('/api/payslips', requireAdmin, async (req, res) => { res.json(await Pay
 ══════════════════════════════════════════ */
 app.get('/api/messages',  requireAdmin, async (req, res) => { res.json(await Msg.find().lean()); });
 app.post('/api/messages', requireAdmin, async (req, res) => { res.json(await Msg.create(req.body)); });
+
+/* ══════════════════════════════════════════
+   CONTACT / GET STARTED FORM  /contact
+══════════════════════════════════════════ */
+app.post('/contact', async (req, res) => {
+  const { name, email, phone, company, sector } = req.body;
+  if (!name || !email || !phone || !company || !sector)
+    return res.json({ ok: false, error: 'All fields are required.' });
+
+  try {
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.MAIL_USER,
+        pass: process.env.MAIL_PASS
+      },
+      tls: {
+        rejectUnauthorized: false
+      }
+    });
+
+    await transporter.sendMail({
+      from: `"EMS Enquiry" <${process.env.MAIL_USER}>`,
+      to: 'banerjeeayan444@gmail.com',
+      subject: `New EMS Enquiry from ${name} — ${company}`,
+      html: `
+        <h2 style="color:#3b82f6">New Get Started Enquiry</h2>
+        <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">
+          <tr><td style="padding:6px 16px 6px 0;color:#64748b"><b>Name</b></td><td>${name}</td></tr>
+          <tr><td style="padding:6px 16px 6px 0;color:#64748b"><b>Email</b></td><td>${email}</td></tr>
+          <tr><td style="padding:6px 16px 6px 0;color:#64748b"><b>Phone</b></td><td>${phone}</td></tr>
+          <tr><td style="padding:6px 16px 6px 0;color:#64748b"><b>Company</b></td><td>${company}</td></tr>
+          <tr><td style="padding:6px 16px 6px 0;color:#64748b"><b>Sector</b></td><td>${sector}</td></tr>
+        </table>
+      `
+    });
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Mail error:', err.message);
+    res.json({ ok: false, error: 'Failed to send email. Please try again.' });
+  }
+});
 
 app.listen(3000, () => console.log("🚀 Server running on http://localhost:3000"));

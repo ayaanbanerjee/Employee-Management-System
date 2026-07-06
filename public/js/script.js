@@ -1421,7 +1421,6 @@ function renderEmployees(filter = "") {
     tbody.innerHTML += `
       <tr>
         <td>${i + 1}</td>
-        <td>${e.image ? `<img src="${e.image}" width="40" style="border-radius:6px;">` : ""}</td>
         <td>${escapeHtml(e.name)}</td>
         <td>${escapeHtml(e.position)}</td>
         <td>${escapeHtml(e.department)}</td>
@@ -1451,16 +1450,43 @@ async function editEmployee(eid) {
   const emp = EMP.find(x => x._id === eid);
   if (!emp) return alert("Employee not found");
 
-  openEmpModal(); // this now populates the department dropdown
-  $("#modalTitle").textContent = "Edit Employee";
-  $("#empId").value = emp._id;
-  $("#name").value = emp.name || "";
-  $("#email").value = emp.email || "";
-  $("#position").value = emp.position || "";
-  $("#department").value = emp.department || ""; // pre-select the correct dept
-  $("#joined").value = emp.dateOfJoin ? String(emp.dateOfJoin).slice(0,10) : "";
-  $("#salary").value = emp.salary || "";
-  $("#cv").value = emp.resumeLink || "";
+  openEmpModal();
+  if (modalTitleEl) modalTitleEl.textContent = "Edit Employee";
+  $("#empId").value            = emp._id;
+  $("#employeeId").value       = emp.employeeId || "";
+  $("#name").value             = emp.name || "";
+  $("#email").value            = emp.email || "";
+  $("#gender").value           = emp.gender || "";
+  $("#phone").value            = emp.phone || "";
+  $("#dob").value              = emp.dob || "";
+  $("#bloodGroup").value       = emp.bloodGroup || "";
+  $("#maritalStatus").value    = emp.maritalStatus || "";
+  $("#nationality").value      = emp.nationality || "";
+  $("#employeeCode").value     = emp.employeeCode || "";
+  $("#department").value       = emp.department || "";
+  $("#position").value         = emp.position || "";
+  $("#employmentType").value   = emp.employmentType || "";
+  $("#workLocation").value     = emp.workLocation || "";
+  $("#reportingManager").value = emp.reportingManager || "";
+  $("#joined").value           = emp.dateOfJoin ? String(emp.dateOfJoin).slice(0,10) : "";
+  $("#confirmationDate").value = emp.confirmationDate || "";
+  $("#employeeStatus").value   = emp.employeeStatus || "Active";
+  $("#salary").value           = emp.salary || "";
+  $("#qualification").value    = emp.qualification || "";
+  $("#university").value       = emp.university || "";
+  $("#passingYear").value      = emp.passingYear || "";
+  $("#skills").value           = emp.skills || "";
+  $("#certifications").value   = emp.certifications || "";
+  $("#prevCompany").value      = emp.prevCompany || "";
+  $("#prevDesignation").value  = emp.prevDesignation || "";
+  $("#experience").value       = emp.experience || "";
+  $("#cv").value               = emp.resumeLink || "";
+  $("#accountHolder").value    = emp.accountHolder || "";
+  $("#bankName").value         = emp.bankName || "";
+  $("#branch").value           = emp.branch || "";
+  $("#ifsc").value             = emp.ifsc || "";
+  $("#accountNumber").value    = emp.accountNumber || "";
+  $("#upiId").value            = emp.upiId || "";
 }
 window.editEmployee = editEmployee;
 
@@ -2101,12 +2127,13 @@ function loadMyProfile() {
 /* ══════════════════════════════════════════
    NOTIFICATION BADGE
 ══════════════════════════════════════════ */
-let _lastSeenMsgCount = 0;
+const MSG_SEEN_KEY = "ems_admin_msg_seen";
 
 function updateMsgBadge() {
   const badge = $("#msgBadge");
   if (!badge) return;
-  const unread = MSG.length - _lastSeenMsgCount;
+  const seen   = parseInt(localStorage.getItem(MSG_SEEN_KEY) || "0", 10);
+  const unread = MSG.length - seen;
   if (unread > 0) {
     badge.textContent = unread > 99 ? "99+" : unread;
     badge.style.display = "inline-flex";
@@ -2117,7 +2144,7 @@ function updateMsgBadge() {
 
 // Mark as read when Messages tab is opened
 document.querySelector('.tab-btn[data-tab="messages"]')?.addEventListener("click", () => {
-  _lastSeenMsgCount = MSG.length;
+  localStorage.setItem(MSG_SEEN_KEY, MSG.length);
   updateMsgBadge();
 });
 
@@ -2226,12 +2253,11 @@ function drawCharts() {
 /* ══════════════════════════════════════════
    EMPLOYEE MODAL
 ══════════════════════════════════════════ */
-const empModal      = $("#empModal");
+const empModal       = $("#empModal");
 const addEmployeeBtn = $("#addEmployeeBtn");
-const modalClose    = $("#modalClose");
-const modalCancel   = $("#modalCancel");
-const employeeForm  = $("#employeeForm");
-const modalTitleEl  = $("#modalTitle");
+const modalClose     = $("#modalClose");
+const employeeForm   = $("#employeeForm");
+const modalTitleEl   = $("#modalTitle");
 
 function openEmpModal() {
   if (CURRENT_ROLE !== "admin") return;
@@ -2239,19 +2265,14 @@ function openEmpModal() {
   if (modalTitleEl) modalTitleEl.textContent = "Add Employee";
   employeeForm.reset();
   $("#empId").value = "";
-
-  // populate from DB, fallback to hardcoded if DB is empty
-  const modalDeptEl = $("#department");
-  if (modalDeptEl) {
-    const deptList = DEPT.length > 0 ? DEPT.map(d => d.name) : [
-      "Human Resources (HR)", "Information Technology (IT)",
-      "Finance / Accounts", "Sales", "Marketing", "Operations",
-      "Customer Support", "Administration",
-      "Research & Development (R&D)", "Legal / Compliance"
-    ];
-    modalDeptEl.innerHTML = `<option value="">-- Select Department --</option>` +
-      deptList.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
-  }
+  $("#employeeId").value = "Auto Generated";
+  // reset to first tab
+  $$("#empModal .emp-tab").forEach(t => t.classList.remove("active"));
+  $$("#empModal .emp-section").forEach(s => s.classList.remove("active"));
+  const firstTab = $("#empModal .emp-tab");
+  if (firstTab) firstTab.classList.add("active");
+  const firstSec = $("#sec-basic");
+  if (firstSec) firstSec.classList.add("active");
 }
 
 function closeEmpModal() {
@@ -2262,31 +2283,64 @@ function closeEmpModal() {
 
 addEmployeeBtn?.addEventListener("click", openEmpModal);
 modalClose?.addEventListener("click", closeEmpModal);
-modalCancel?.addEventListener("click", closeEmpModal);
+
+// Tab switching inside modal
+$$("#empModal .emp-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    $$("#empModal .emp-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    $$("#empModal .emp-section").forEach(s => s.classList.remove("active"));
+    const sec = $("#sec-" + tab.dataset.sec);
+    if (sec) sec.classList.add("active");
+  });
+});
 
 if (employeeForm) {
   employeeForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (CURRENT_ROLE !== "admin") return;
-
     const eid   = $("#empId").value;
     const name  = $("#name").value.trim();
     const email = $("#email").value.trim();
     if (!name || !email) return alert("Name & email required");
 
-    const existing = EMP.find(e => e._id === eid);
     const payload = {
       name, email,
-      position:   $("#position").value.trim(),
-      department: $("#department").value.trim(),
-      joined:     $("#joined").value,
-      salary:     $("#salary").value,
-      resumeLink: $("#cv").value.trim(),
-      password:   $("#empPassword").value.trim(),
-      phone:      existing?.phone   || "",
-      address:    existing?.address || ""
+      gender:           $("#gender").value,
+      phone:            $("#phone").value.trim(),
+      dob:              $("#dob").value,
+      bloodGroup:       $("#bloodGroup").value,
+      maritalStatus:    $("#maritalStatus").value,
+      nationality:      $("#nationality").value.trim(),
+      password:         $("#empPassword").value.trim(),
+      employeeCode:     $("#employeeCode").value.trim(),
+      department:       $("#department").value,
+      position:         $("#position").value.trim(),
+      employmentType:   $("#employmentType").value,
+      workLocation:     $("#workLocation").value.trim(),
+      reportingManager: $("#reportingManager").value.trim(),
+      dateOfJoin:       $("#joined").value,
+      confirmationDate: $("#confirmationDate").value,
+      employeeStatus:   $("#employeeStatus").value,
+      salary:           $("#salary").value,
+      qualification:    $("#qualification").value.trim(),
+      university:       $("#university").value.trim(),
+      passingYear:      $("#passingYear").value.trim(),
+      skills:           $("#skills").value.trim(),
+      certifications:   $("#certifications").value.trim(),
+      prevCompany:      $("#prevCompany").value.trim(),
+      prevDesignation:  $("#prevDesignation").value.trim(),
+      experience:       $("#experience").value.trim(),
+      resumeLink:       $("#cv").value.trim(),
+      accountHolder:    $("#accountHolder").value.trim(),
+      bankName:         $("#bankName").value.trim(),
+      branch:           $("#branch").value.trim(),
+      ifsc:             $("#ifsc").value.trim(),
+      accountNumber:    $("#accountNumber").value.trim(),
+      upiId:            $("#upiId").value.trim(),
     };
 
+    const existing = EMP.find(e => e._id === eid);
     if (existing) {
       const updated = await api.put(`/api/employees/${eid}`, payload);
       Object.assign(existing, updated);
@@ -2294,7 +2348,6 @@ if (employeeForm) {
       const doc = await api.post("/api/employees", payload);
       EMP.push(doc);
     }
-
     renderEmployees();
     renderDepartments();
     closeEmpModal();

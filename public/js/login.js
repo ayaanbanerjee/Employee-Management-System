@@ -5,6 +5,14 @@ const passEl   = document.getElementById("password");
 const agreeEl  = document.getElementById("agree");
 const errorMsg = document.getElementById("errorMsg");
 
+// Show server-side error if redirected back with ?error=
+const params = new URLSearchParams(window.location.search);
+if (params.get("error") === "invalid") {
+  errorMsg.textContent = "Invalid email or password. Please try again.";
+} else if (params.get("error") === "agree") {
+  errorMsg.textContent = "You must agree to the terms & conditions.";
+}
+
 form.addEventListener("submit", (e) => {
   errorMsg.textContent = "";
 
@@ -24,9 +32,9 @@ form.addEventListener("submit", (e) => {
     emailEl.focus();
     return;
   }
-  if (password.length < 8) {
+  if (!password) {
     e.preventDefault();
-    errorMsg.textContent = "Password must be at least 8 characters.";
+    errorMsg.textContent = "Please enter your password.";
     passEl.focus();
     return;
   }
@@ -35,6 +43,5 @@ form.addEventListener("submit", (e) => {
     errorMsg.textContent = "Please agree to the terms & conditions.";
     return;
   }
-
-  // All checks passed — let the form POST to /login naturally (no preventDefault)
+  // All good — let form POST to /login naturally
 });
