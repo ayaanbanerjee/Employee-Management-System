@@ -60,7 +60,7 @@
         <button class="tab-btn active" data-tab="attendance">🗓️ Attendance</button>
         <button class="tab-btn" data-tab="leaves">📝 Leaves</button>
         <button class="tab-btn" data-tab="payroll">💰 Payroll</button>
-        <button class="tab-btn" data-tab="tasks">✅ Tasks</button>
+        <button class="tab-btn" data-tab="tasks">✅ Tasks <span id="taskBadge" class="notif-badge" style="display:none"></span></button>
         <button class="tab-btn" data-tab="messages">💬 Messages <span id="msgBadge" class="notif-badge" style="display:none"></span></button>
         <button class="tab-btn" data-tab="profile">👤 My Profile</button>
         <button class="tab-btn" data-tab="analytics">📈 My Analytics</button>
@@ -138,7 +138,7 @@
           <div class="panel">
             <h3>My Leave Requests</h3>
             <div class="table-wrap">
-              <table class="table">
+              <table class="table leave-table">
                 <thead>
                   <tr>
                     <th>From</th><th>To</th><th>Type</th><th>Status</th><th>Remarks</th>
@@ -182,11 +182,11 @@
           <div class="table-wrap">
             <table class="table task-table">
               <colgroup>
-                <col style="width:35%">
+                <col style="width:22%">
                 <col style="width:15%">
                 <col style="width:12%">
-                <col style="width:18%">
-                <col style="width:20%">
+                <col style="width:12%">
+                <col style="width:24%">
               </colgroup>
               <thead>
                 <tr><th>Title</th><th>Deadline</th><th>Progress</th><th>Status</th><th>Action</th></tr>

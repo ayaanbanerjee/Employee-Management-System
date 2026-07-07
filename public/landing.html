@@ -67,6 +67,7 @@
 
       <nav id="primaryNav" class="nav">
         <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
         <a class="nav-link" href="#about">About</a>
         <a class="nav-link" href="/login">Login</a>
         <a href="#" class="btn btn-primary btn-nav" id="navGetStarted">Get Started</a>
@@ -271,6 +272,74 @@
     </div>
   </section>
 
+  <!-- PRICING SECTION -->
+  <section id="pricing" class="pricing-section">
+    <div class="container pricing-inner">
+      <div class="section-head">
+        <span class="eyebrow eyebrow-center">🔥 Affordable • Secure • Cancel Anytime</span>
+        <h2 class="section-title">Simple, Transparent Pricing for Every Business</h2>
+        <p class="section-sub">Start managing your workforce in minutes with powerful HR tools. No hidden fees, cancel anytime, and scale as your team grows.</p>
+      </div>
+
+      <div class="pricing-toggle">
+        <span class="pricing-toggle-label">Monthly</span>
+        <button class="pricing-switch" id="billingToggle" type="button" aria-label="Toggle yearly billing" aria-pressed="false">
+          <span class="pricing-switch-dot"></span>
+        </button>
+        <span class="pricing-toggle-label pricing-toggle-label-active">Yearly</span>
+        <span class="pricing-save-badge">SAVE 20%</span>
+      </div>
+
+      <div class="pricing-grid">
+
+        <!-- Starter -->
+        <article class="pricing-card">
+          <h3 class="pricing-plan-name">Starter</h3>
+          <p class="pricing-plan-desc">Essential tools for early startups</p>
+          <div class="pricing-price">₹99<span class="pricing-period">/month</span></div>
+          <ul class="pricing-features">
+            <li><span class="check-badge">✓</span>Up to 25 employees</li>
+            <li><span class="check-badge">✓</span>Basic Attendance</li>
+            <li><span class="check-badge">✓</span>Document Storage (1GB)</li>
+            <li><span class="check-badge">✓</span>Email Support</li>
+          </ul>
+          <a href="#" class="btn btn-outline pricing-cta" data-pricing-cta>Get Started</a>
+        </article>
+
+        <!-- Professional (featured) -->
+        <article class="pricing-card pricing-card-featured">
+          <span class="pricing-badge">Most Popular</span>
+          <h3 class="pricing-plan-name">Professional</h3>
+          <p class="pricing-plan-desc">Everything you need to scale</p>
+          <div class="pricing-price">₹299<span class="pricing-period">/month</span></div>
+          <ul class="pricing-features">
+            <li><span class="check-badge">✓</span>Everything in Starter</li>
+            <li><span class="check-badge">✓</span>Advanced Payroll Engine</li>
+            <li><span class="check-badge">✓</span>Performance Tracking</li>
+            <li><span class="check-badge">✓</span>Unlimited Storage</li>
+            <li><span class="check-badge">✓</span>Priority 24/7 Support</li>
+          </ul>
+          <a href="#" class="btn btn-primary pricing-cta" data-pricing-cta>Go Professional</a>
+        </article>
+
+        <!-- Enterprise -->
+        <article class="pricing-card">
+          <h3 class="pricing-plan-name">Enterprise</h3>
+          <p class="pricing-plan-desc">For organizations with 100+ members</p>
+          <div class="pricing-price">Custom</div>
+          <ul class="pricing-features">
+            <li><span class="check-badge">✓</span>Unlimited Employees</li>
+            <li><span class="check-badge">✓</span>Custom API Access</li>
+            <li><span class="check-badge">✓</span>Dedicated Account Manager</li>
+            <li><span class="check-badge">✓</span>SLA &amp; Premium Security</li>
+          </ul>
+          <a href="#" class="btn btn-outline pricing-cta" data-pricing-cta>Contact Sales</a>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
   <!-- ABOUT -->
   <section id="about" class="about">
     <div class="container about-inner">
@@ -337,6 +406,7 @@
       <div class="footer-col">
         <h4>Quick Links</h4>
         <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
         <a href="#about">About</a>
         <a href="/login">Login</a>
         <a href="#" class="footer-get-started">Get Started</a>
@@ -462,9 +532,25 @@
       document.getElementById('navGetStarted').addEventListener('click', e => { e.preventDefault(); openModal(); });
       document.getElementById('heroGetStarted').addEventListener('click', e => { e.preventDefault(); openModal(); });
       document.querySelectorAll('.footer-get-started').forEach(el => el.addEventListener('click', e => { e.preventDefault(); openModal(); }));
+
+      // Pricing plan CTAs (Starter / Professional / Enterprise) all open the Get Started form
+      document.querySelectorAll('[data-pricing-cta]').forEach(el => {
+        el.addEventListener('click', e => { e.preventDefault(); openModal(); });
+      });
+
       gsClose.addEventListener('click', closeModal);
       modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+      // Billing toggle (visual only)
+      const billingToggle = document.getElementById('billingToggle');
+      if (billingToggle) {
+        billingToggle.addEventListener('click', () => {
+          const pressed = billingToggle.getAttribute('aria-pressed') === 'true';
+          billingToggle.setAttribute('aria-pressed', String(!pressed));
+          billingToggle.classList.toggle('is-yearly', !pressed);
+        });
+      }
 
       // Form submit
       gsForm.addEventListener('submit', async (e) => {

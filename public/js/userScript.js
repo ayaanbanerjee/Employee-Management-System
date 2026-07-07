@@ -157,7 +157,12 @@ function renderLeaves() {
   const tbody = $("#leaveTable");
   if (!tbody) return;
   if (!LEAVE.length) { tbody.innerHTML = `<tr><td colspan="5">No leave records.</td></tr>`; return; }
-  tbody.innerHTML = LEAVE.map(l => `
+  const list = [...LEAVE].sort((a, b) => {
+    const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return bTime - aTime;
+  });
+  tbody.innerHTML = list.map(l => `
     <tr>
       <td>${escapeHtml(l.from)}</td>
       <td>${escapeHtml(l.to)}</td>
@@ -186,22 +191,33 @@ const leaveForm = $("#leaveForm");
 if (leaveForm) {
   leaveForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const from = $("#leaveFrom").value;
-    const to   = $("#leaveTo").value;
-    const type = $("#leaveType").value;
-    const reason     = $("#leaveReason").value.trim();
-    const attachment = $("#leaveAttachment")?.value.trim() || "";
-    if (!from) return alert("Select leave start date");
-    if (!to)   return alert("Select leave end date");
-    if (!type) return alert("Select leave type");
-    if (!reason) return alert("Reason is required.");
+    const from   = $("#leaveFrom").value;
+    const to     = $("#leaveTo").value;
+    const type   = $("#leaveType").value;
+    const reason = $("#leaveReason").value.trim();
     const fileInput = $("#leaveAttachment");
+    if (!from)   return alert("Select leave start date");
+    if (!to)     return alert("Select leave end date");
+    if (!type)   return alert("Select leave type");
+    if (!reason) return alert("Reason is required.");
     if (!fileInput || !fileInput.files[0]) return alert("Please attach a PDF or DOC document.");
-    const file = fileInput.files[0];
-    const attachmentName = file.name;
-    const doc = await api.post("/api/user/leaves", {
-      emp: ME.name, from, to, type, reason, attachment: attachmentName, status: "Pending", remark: ""
+
+    const fd = new FormData();
+    fd.append("emp",    ME.name);
+    fd.append("from",   from);
+    fd.append("to",     to);
+    fd.append("type",   type);
+    fd.append("reason", reason);
+    fd.append("status", "Pending");
+    fd.append("remark", "");
+    fd.append("attachment", fileInput.files[0]);
+
+    const res = await fetch("/api/user/leaves", {
+      method: "POST",
+      credentials: "include",
+      body: fd   // no Content-Type header — browser sets multipart boundary automatically
     });
+    const doc = await res.json();
     LEAVE.push(doc);
     renderLeaves();
     renderLeaveBalance();
@@ -217,7 +233,12 @@ function renderPayslips() {
   const tbody = $("#payslipTable");
   if (!tbody) return;
   if (!PAY.length) { tbody.innerHTML = `<tr><td colspan="6">No payslips yet.</td></tr>`; return; }
-  tbody.innerHTML = PAY.map((p, i) => `
+  const list = [...PAY].sort((a, b) => {
+    const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return bTime - aTime;
+  });
+  tbody.innerHTML = list.map((p, i) => `
     <tr>
       <td>${escapeHtml(p.date)}</td>
       <td>₹${Number(p.base).toLocaleString()}</td>
@@ -236,48 +257,142 @@ function downloadPayslip(idx) {
 }
 window.downloadPayslip = downloadPayslip;
 
+/* helpers shared with buildPayslipHtml */
+function numberToWordsIndian(num) {
+  num = Math.round(Number(num) || 0);
+  if (num === 0) return "Zero";
+  const ones = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten",
+    "Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+  const tens = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  function twoDigits(n) { return n < 20 ? ones[n] : tens[Math.floor(n/10)] + (n%10 ? " "+ones[n%10] : ""); }
+  function threeDigits(n) { return n < 100 ? twoDigits(n) : ones[Math.floor(n/100)]+" Hundred"+(n%100 ? " "+twoDigits(n%100) : ""); }
+  const crore=Math.floor(num/10000000); num%=10000000;
+  const lakh=Math.floor(num/100000);    num%=100000;
+  const thousand=Math.floor(num/1000);  num%=1000;
+  const parts=[];
+  if(crore)    parts.push(threeDigits(crore)+" Crore");
+  if(lakh)     parts.push(threeDigits(lakh)+" Lakh");
+  if(thousand) parts.push(threeDigits(thousand)+" Thousand");
+  if(num)      parts.push(threeDigits(num));
+  return parts.join(" ");
+}
+function formatMonthYear(d) {
+  if (!d) return ""; const dt = new Date(d);
+  return isNaN(dt) ? d : dt.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+}
+function formatDDMMYYYY(d) {
+  if (!d) return "—"; const dt = new Date(d);
+  if (isNaN(dt)) return d;
+  return String(dt.getDate()).padStart(2,"0")+"/"+String(dt.getMonth()+1).padStart(2,"0")+"/"+dt.getFullYear();
+}
+
 function buildPayslipHtml(p, emp) {
+  const gross      = Number(p.base||0) + Number(p.allowance||0);
+  const totalDed   = Number(p.deduction||0);
+  const net        = Number(p.net||(gross-totalDed));
+  const monthYear  = formatMonthYear(p.date);
+  const payDate    = formatDDMMYYYY(p.date);
+  const joinDate   = formatDDMMYYYY(emp.dateOfJoin);
+  const amtWords   = `Indian Rupee ${numberToWordsIndian(net)} Only`;
+  const companyName = emp.companyName || "EMS";
+  const companyLoc  = emp.companyLocation || "";
+  const empId       = emp.employeeCode || emp.employeeId || "—";
+  const pfNum       = emp.pfNumber || "—";
+  const uan         = emp.uan || "—";
+  const paidDays    = p.paidDays != null ? p.paidDays : 30;
+  const lopDays     = p.lopDays  != null ? p.lopDays  : 0;
+
   return `<!DOCTYPE html><html><head><meta charset="UTF-8">
-  <title>Payslip - ${p.emp} - ${p.date}</title>
+  <title>Payslip - ${escapeHtml(p.emp)} - ${escapeHtml(monthYear)}</title>
   <style>
-    body { font-family: Arial, sans-serif; color: #1a1a2e; margin: 0; padding: 32px; }
-    .slip { max-width: 680px; margin: auto; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; }
-    .header { background: linear-gradient(135deg,#06b6d4,#7c3aed); color: #fff; padding: 24px 28px; }
-    .header h2 { margin: 0 0 4px; font-size: 22px; }
-    .header p  { margin: 0; font-size: 13px; opacity: .85; }
-    .body { padding: 24px 28px; }
-    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; margin-bottom: 20px; }
-    .info-grid span { font-size: 13px; color: #555; }
-    .info-grid strong { font-size: 14px; color: #1a1a2e; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-    th { background: #f4f6ff; text-align: left; padding: 9px 12px; font-size: 13px; border-bottom: 2px solid #e0e4f0; }
-    td { padding: 9px 12px; font-size: 13px; border-bottom: 1px solid #f0f0f0; }
-    .net-row td { font-weight: 700; font-size: 15px; background: #f4f6ff; }
-    .footer { background: #f9faff; padding: 14px 28px; font-size: 12px; color: #888; text-align: center; border-top: 1px solid #eee; }
-    @media print { body { padding: 0; } }
+    *{box-sizing:border-box}
+    body{font-family:Arial,Helvetica,sans-serif;color:#1f2430;margin:0;padding:32px;background:#fff}
+    .slip{max-width:780px;margin:0 auto}
+    .slip-header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:20px;border-bottom:1px solid #e5e7eb}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-mark{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#06b6d4,#7c3aed);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px}
+    .brand-text h1{margin:0;font-size:20px;font-weight:800;color:#111827}
+    .brand-text p{margin:2px 0 0;font-size:13px;color:#6b7280}
+    .payslip-title{text-align:right}
+    .payslip-title span{display:block;font-size:12px;color:#6b7280}
+    .payslip-title strong{font-size:16px;color:#111827}
+    .summary-row{display:flex;gap:24px;padding:24px 0}
+    .summary-left{flex:1.3}
+    .summary-left h3{margin:0 0 14px;font-size:11px;letter-spacing:.06em;color:#6b7280;text-transform:uppercase;font-weight:700}
+    .summary-grid{display:grid;grid-template-columns:130px 1fr;row-gap:10px;font-size:14px}
+    .summary-grid .lbl{color:#6b7280}
+    .summary-grid .val{color:#111827;font-weight:600}
+    .net-box{flex:1;background:#f0fdf4;border:1px solid #dcfce7;border-radius:10px;padding:18px 20px;align-self:flex-start}
+    .net-box .net-amount{font-size:26px;font-weight:800;color:#111827;border-left:3px solid #22c55e;padding-left:12px}
+    .net-box .net-label{font-size:12px;color:#6b7280;padding-left:15px;margin-top:2px}
+    .net-box .net-meta{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px dashed #d1fae5;font-size:13px}
+    .net-box .net-meta span:first-child{color:#6b7280}
+    .net-box .net-meta strong{color:#111827}
+    .pf-row{display:flex;gap:40px;font-size:13px;padding:14px 0;border-top:1px dashed #e5e7eb;border-bottom:1px dashed #e5e7eb;color:#374151}
+    .pf-row strong{color:#111827;margin-left:6px}
+    .pay-table-wrap{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-top:24px}
+    table.pay-table{width:100%;border-collapse:collapse}
+    table.pay-table th{background:#f5f6fb;text-align:left;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#6b7280;padding:12px 16px;font-weight:700}
+    table.pay-table th.amt,table.pay-table td.amt{text-align:right}
+    table.pay-table td{padding:11px 16px;font-size:14px;border-top:1px solid #f1f2f6;color:#1f2430}
+    table.pay-table tr.totals td{font-weight:800;background:#f5f6fb;border-top:1px solid #e5e7eb}
+    .net-payable{display:flex;justify-content:space-between;align-items:center;border:1px solid #e5e7eb;border-radius:10px;padding:18px 20px;margin-top:20px}
+    .net-payable .np-label{font-weight:800;font-size:15px;color:#111827}
+    .net-payable .np-sub{font-size:12px;color:#6b7280;margin-top:2px}
+    .net-payable .np-amount{background:#f0fdf4;color:#111827;font-weight:800;font-size:18px;padding:10px 18px;border-radius:8px}
+    .amount-words{text-align:right;font-size:13px;color:#374151;margin-top:16px}
+    .slip-footer{text-align:center;font-size:12px;color:#9ca3af;margin-top:28px;padding-top:16px;border-top:1px solid #e5e7eb}
+    @media print{body{padding:0}}
   </style></head><body>
   <div class="slip">
-    <div class="header">
-      <h2>EMS — Salary Slip</h2>
-      <p>Pay Period: ${escapeHtml(p.date)}</p>
-    </div>
-    <div class="body">
-      <div class="info-grid">
-        <span>Employee Name</span><strong>${escapeHtml(p.emp)}</strong>
-        <span>Designation</span><strong>${escapeHtml(emp.position || '—')}</strong>
-        <span>Department</span><strong>${escapeHtml(emp.department || '—')}</strong>
-        <span>Date of Joining</span><strong>${escapeHtml(emp.dateOfJoin ? String(emp.dateOfJoin).slice(0,10) : '—')}</strong>
+    <div class="slip-header">
+      <div class="brand">
+        <div class="brand-mark">${escapeHtml(companyName.slice(0,2).toUpperCase())}</div>
+        <div class="brand-text"><h1>${escapeHtml(companyName)}</h1>${companyLoc?`<p>${escapeHtml(companyLoc)}</p>`:""}</div>
       </div>
-      <table>
-        <thead><tr><th>Earnings</th><th>Amount (₹)</th><th>Deductions</th><th>Amount (₹)</th></tr></thead>
+      <div class="payslip-title"><span>Payslip For the Month</span><strong>${escapeHtml(monthYear)}</strong></div>
+    </div>
+    <div class="summary-row">
+      <div class="summary-left">
+        <h3>Employee Summary</h3>
+        <div class="summary-grid">
+          <span class="lbl">Employee Name</span><span class="val">${escapeHtml(p.emp)}</span>
+          <span class="lbl">Designation</span><span class="val">${escapeHtml(emp.position||"—")}</span>
+          <span class="lbl">Employee ID</span><span class="val">${escapeHtml(String(empId))}</span>
+          <span class="lbl">Date of Joining</span><span class="val">${escapeHtml(joinDate)}</span>
+          <span class="lbl">Pay Period</span><span class="val">${escapeHtml(monthYear)}</span>
+          <span class="lbl">Pay Date</span><span class="val">${escapeHtml(payDate)}</span>
+        </div>
+      </div>
+      <div class="net-box">
+        <div class="net-amount">₹${net.toLocaleString("en-IN",{minimumFractionDigits:2})}</div>
+        <div class="net-label">Employee Net Pay</div>
+        <div class="net-meta">
+          <span>Paid Days<br><strong style="font-size:14px">${paidDays}</strong></span>
+          <span>LOP Days<br><strong style="font-size:14px">${lopDays}</strong></span>
+        </div>
+      </div>
+    </div>
+    <div class="pf-row">
+      <div>PF A/C Number<strong>${escapeHtml(pfNum)}</strong></div>
+      <div>UAN<strong>${escapeHtml(uan)}</strong></div>
+    </div>
+    <div class="pay-table-wrap">
+      <table class="pay-table">
+        <thead><tr><th>Earnings</th><th class="amt">Amount</th><th>Deductions</th><th class="amt">Amount</th></tr></thead>
         <tbody>
-          <tr><td>Basic Salary</td><td>₹${Number(p.base).toLocaleString()}</td><td>Deductions</td><td>₹${Number(p.deduction).toLocaleString()}</td></tr>
-          <tr><td>Allowance</td><td>₹${Number(p.allowance).toLocaleString()}</td><td></td><td></td></tr>
+          <tr><td>Basic</td><td class="amt">₹${Number(p.base||0).toLocaleString("en-IN")}</td><td>Deductions</td><td class="amt">₹${totalDed.toLocaleString("en-IN")}</td></tr>
+          <tr><td>Allowance</td><td class="amt">₹${Number(p.allowance||0).toLocaleString("en-IN")}</td><td></td><td></td></tr>
+          <tr class="totals"><td>Gross Earnings</td><td class="amt">₹${gross.toLocaleString("en-IN")}</td><td>Total Deductions</td><td class="amt">₹${totalDed.toLocaleString("en-IN")}</td></tr>
         </tbody>
-        <tfoot><tr class="net-row"><td colspan="3">Net Pay</td><td>₹${Number(p.net).toLocaleString()}</td></tr></tfoot>
       </table>
     </div>
-    <div class="footer">This is a system-generated payslip. © ${new Date().getFullYear()} Employee Management System</div>
+    <div class="net-payable">
+      <div><div class="np-label">Total Net Payable</div><div class="np-sub">Gross Earnings − Total Deductions</div></div>
+      <div class="np-amount">₹${net.toLocaleString("en-IN",{minimumFractionDigits:2})}</div>
+    </div>
+    <div class="amount-words">Amount In Words : ${escapeHtml(amtWords)}</div>
+    <div class="slip-footer">-- This document has been automatically generated by ${escapeHtml(companyName)}; therefore, a signature is not required. --</div>
   </div>
 </body></html>`;
 }
@@ -299,7 +414,12 @@ function renderTasks() {
   const tbody = $("#taskTable");
   if (!tbody) return;
   if (!TASK.length) { tbody.innerHTML = `<tr><td colspan="5">No tasks assigned.</td></tr>`; return; }
-  tbody.innerHTML = TASK.map(t => `
+  const list = [...TASK].sort((a, b) => {
+    const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return bTime - aTime;
+  });
+  tbody.innerHTML = list.map(t => `
     <tr>
       <td>${escapeHtml(t.title)}</td>
       <td>${escapeHtml(t.deadline || "")}</td>
@@ -328,13 +448,18 @@ window.addProgress = addProgress;
 /* ══════════════════════════════════════════
    NOTIFICATION BADGE
 ══════════════════════════════════════════ */
-const MSG_SEEN_KEY = "ems_user_msg_seen";
+const MSG_SEEN_KEY  = "ems_user_msg_seen";
+const TASK_SEEN_KEY = "ems_user_task_seen";
+
+function getVisibleMessages() {
+  return MSG.filter(m => (m.fromEmail || "").toLowerCase() !== ME.email?.toLowerCase());
+}
 
 function updateMsgBadge() {
   const badge = $("#msgBadge");
   if (!badge) return;
   const seen   = parseInt(localStorage.getItem(MSG_SEEN_KEY) || "0", 10);
-  const unread = MSG.length - seen;
+  const unread = Math.max(0, getVisibleMessages().length - seen);
   if (unread > 0) {
     badge.textContent = unread > 99 ? "99+" : unread;
     badge.style.display = "inline-flex";
@@ -344,9 +469,54 @@ function updateMsgBadge() {
 }
 
 document.querySelector('.tab-btn[data-tab="messages"]')?.addEventListener("click", () => {
-  localStorage.setItem(MSG_SEEN_KEY, MSG.length);
+  localStorage.setItem(MSG_SEEN_KEY, getVisibleMessages().length);
   updateMsgBadge();
 });
+
+function updateTaskBadge() {
+  const badge = $("#taskBadge");
+  if (!badge) return;
+  const seen   = parseInt(localStorage.getItem(TASK_SEEN_KEY) || "0", 10);
+  const unread = Math.max(0, TASK.length - seen);
+  if (unread > 0) {
+    badge.textContent = unread > 99 ? "99+" : unread;
+    badge.style.display = "inline-flex";
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+document.querySelector('.tab-btn[data-tab="tasks"]')?.addEventListener("click", () => {
+  localStorage.setItem(TASK_SEEN_KEY, TASK.length);
+  updateTaskBadge();
+});
+
+function notifyNewTasks() {
+  const prev = localStorage.getItem(TASK_SEEN_KEY);
+  if (prev === null) {
+    localStorage.setItem(TASK_SEEN_KEY, TASK.length);
+    return;
+  }
+  const seen = parseInt(prev, 10) || 0;
+  if (TASK.length > seen) {
+    const count = TASK.length - seen;
+    alert(`You have ${count} new task${count === 1 ? "" : "s"} assigned.`);
+  }
+}
+
+function notifyNewMessages() {
+  const prev = localStorage.getItem(MSG_SEEN_KEY);
+  const visible = getVisibleMessages();
+  if (prev === null) {
+    localStorage.setItem(MSG_SEEN_KEY, visible.length);
+    return;
+  }
+  const seen = parseInt(prev, 10) || 0;
+  if (visible.length > seen) {
+    const count = visible.length - seen;
+    alert(`You have ${count} new message${count === 1 ? "" : "s"}.`);
+  }
+}
 
 /* ══════════════════════════════════════════
    MESSAGES
@@ -356,7 +526,11 @@ function renderMessages() {
   if (!listEl) return;
   if (!MSG.length) { listEl.innerHTML = `<li>No messages yet.</li>`; return; }
   listEl.innerHTML = [...MSG]
-    .sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""))
+    .sort((a, b) => {
+      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return bTime - aTime;
+    })
     .map(m => {
       const when = m.createdAt ? new Date(m.createdAt).toLocaleString() : "";
       const isMe = (m.fromEmail || "").toLowerCase() === ME.email?.toLowerCase();
@@ -518,6 +692,9 @@ async function init() {
     renderTasks();
     renderMessages();
     updateMsgBadge();
+    updateTaskBadge();
+    notifyNewTasks();
+    notifyNewMessages();
 
     const roleBadge = $("#roleBadge");
     if (roleBadge) roleBadge.textContent = "Employee";

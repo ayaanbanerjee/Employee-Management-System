@@ -91,10 +91,12 @@
 const express = require('express');
 const session = require('express-session');
 const nodemailer = require('nodemailer');
+const multer = require('multer');
 const app = express();
 const userModel = require("./models/user");
 const adminModel = require("./models/admin");
 const path = require("path");
+const fs = require("fs");
 const mongoose = require("mongoose");
 
 require('dotenv').config();
@@ -125,6 +127,15 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.set("view engine", "ejs");
+
+// multer — save leave docs to /public/uploads/leaves/
+const uploadsDir = path.join(__dirname, 'public', 'uploads', 'leaves');
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, uploadsDir),
+  filename:    (req, file, cb) => cb(null, Date.now() + '-' + file.originalname.replace(/\s+/g, '_'))
+});
+const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
 
 app.use(session({
   secret: process.env.SESSION_SECRET || "ems_secret_key",
@@ -221,8 +232,10 @@ app.get('/api/user/messages', requireUser, async (req, res) => {
   res.json(await Msg.find({ $or: [{ to: "ALL" }, { to: user.name }, { fromEmail: user.email }] }).lean());
 });
 
-app.post('/api/user/leaves', requireUser, async (req, res) => {
-  res.json(await Leave.create(req.body));
+app.post('/api/user/leaves', requireUser, upload.single('attachment'), async (req, res) => {
+  const data = { ...req.body };
+  if (req.file) data.attachment = '/uploads/leaves/' + req.file.filename;
+  res.json(await Leave.create(data));
 });
 
 app.post('/api/user/attendance', requireUser, async (req, res) => {

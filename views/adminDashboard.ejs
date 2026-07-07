@@ -117,7 +117,7 @@
             </div>
 
             <div class="table-wrap">
-                <table class="table" id="employeeTable">
+                <table class="table employee-table" id="employeeTable">
                 <thead>
                     <tr>
                     <th>#</th><th>Name</th><th>Position</th><th>Dept</th><th>Joined</th><th>Email</th><th>Salary</th><th>Actions</th>
@@ -150,14 +150,14 @@
 
             <!-- ATTENDANCE -->
             <section id="attendance" class="tab">
-            <div class="grid-2">
-
-                <!-- Admin: global attendance -->
-                <div class="panel">
-                <h3>Mark Attendance</h3>
-                <form class="form">
-                    <input id="attDate" class="input" type="date">
-                    <select id="attEmployee" class="input"></select>
+              <div class="panel">
+                <div class="section-header">
+                  <h3>Mark Attendance</h3>
+                  <button id="refreshAttBtn" type="button" class="btn ghost" style="font-size:12px;">🔄 Refresh</button>
+                </div>
+                <form class="form" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+                    <input id="attDate" class="input" type="date" style="width:160px;">
+                    <select id="attEmployee" class="input" style="width:200px;"></select>
                     <div class="btn-row">
                     <button id="timeInBtn" type="button" class="btn primary">Time In</button>
                     <button id="timeOutBtn" type="button" class="btn ghost">Time Out</button>
@@ -165,76 +165,54 @@
                     </div>
                 </form>
 
-                <div class="table-wrap">
-                    <table class="table">
+                <div class="table-wrap" style="margin-top:16px;">
+                    <table class="table attendance-table">
                     <thead>
                         <tr><th>Date</th><th>Employee</th><th>Status</th><th>In</th><th>Out</th><th>Action</th></tr>
                     </thead>
                     <tbody id="attendanceTable"></tbody>
                     </table>
                 </div>
-                </div>
-
-
-
-            </div>
+              </div>
             </section>
 
             <!-- LEAVES -->
             <section id="leaves" class="tab">
-            <div class="grid-2">
-
-                <div class="panel">
-                <h3>Apply Leave</h3>
-                <div id="leaveBalance" class="leave-balance"></div>
-
-                <form id="leaveForm" class="form">
-                    <select id="leaveEmp" class="input"></select>
-                    <input id="leaveFrom" class="input" type="date">
-                    <input id="leaveTo" class="input" type="date">
-                    <select id="leaveType" class="input">
-                    <option value="">-- Type --</option>
-                    <option>CL</option>
-                    <option>SL</option>
-                    <option>EL</option>
-                    <option>PL</option>
-                    </select>
-                    <textarea id="leaveReason" class="input" placeholder="Reason (required)"></textarea>
-                    <button class="btn primary">Submit</button>
-                </form>
+              <div class="panel">
+                <div class="section-header">
+                  <h3>Leave Requests</h3>
+                  <span class="muted-text">Pending approvals</span>
                 </div>
-
-                <div class="panel">
-                <h3>Leave Requests</h3>
                 <div class="table-wrap">
-                    <table class="table">
+                  <table class="table leave-table">
                     <thead>
-                        <tr>
-                        <th>Emp</th><th>From</th><th>To</th><th>Type</th><th>Status</th><th>Remarks</th><th>Action</th>
-                        </tr>
+                      <tr>
+                        <th>Emp</th><th>From</th><th>To</th><th>Type</th><th>Status</th><th>Remarks</th><th>Document</th><th>Action</th>
+                      </tr>
                     </thead>
                     <tbody id="leaveTable"></tbody>
-                    </table>
+                  </table>
                 </div>
-                </div>
-
-            </div>
+              </div>
             </section>
 
             <!-- PAYROLL -->
             <section id="payroll" class="tab">
             <div class="panel">
-                <h3>Payroll</h3>
+                <div class="section-header">
+                  <h3>Payroll</h3>
+                  <span class="muted-text">Generate payslips</span>
+                </div>
 
                 <form id="salaryForm" class="form">
                 <select id="salaryEmp" class="input"></select>
                 <input id="baseSalary" class="input" type="number" placeholder="Base Salary">
                 <input id="allowance" class="input" type="number" placeholder="Allowance">
                 <input id="deduction" class="input" type="number" placeholder="Deduction">
-                <button class="btn primary">Calculate</button>
+                <button class="btn primary">⚡ Generate Payslip</button>
                 </form>
 
-                <h2 id="netPay">₹0</h2>
+                <h2 id="netPay" style="display:none">₹0</h2>
 
                 <div class="table-wrap">
                 <table class="table payslip-table">
@@ -259,10 +237,13 @@
 
             <!-- TASKS -->
             <section id="tasks" class="tab">
-            <div class="grid-2">
+            <div class="task-stack">
 
                 <div class="panel">
-                <h3>Assign Task</h3>
+                <div class="section-header">
+                  <h3>Assign Task</h3>
+                  <span class="muted-text">Create and assign work</span>
+                </div>
                 <form id="taskForm" class="form">
                     <input id="taskTitle" class="input" placeholder="Task Title">
                     <select id="taskEmp" class="input"></select>
@@ -273,13 +254,11 @@
                 </div>
 
                 <div class="panel">
-                <h3>Task Board</h3>
-                <div class="table-wrap">
-                    <table class="table">
-                    <thead><tr><th>Title</th><th>Employee</th><th>Deadline</th><th>Progress</th><th>Status</th><th>Action</th></tr></thead>
-                    <tbody id="taskTable"></tbody>
-                    </table>
+                <div class="section-header">
+                  <h3>Task Board</h3>
+                  <span class="muted-text">Assigned tasks</span>
                 </div>
+                <div id="taskBoardList" class="task-board-list"></div>
                 </div>
 
             </div>
@@ -310,14 +289,46 @@
 
             <!-- PROFILE -->
             <section id="profile" class="tab">
-            <div class="panel">
-                <h3>My Profile</h3>
-                <div id="adminProfileView" class="profile-info-grid">
-                  <div class="profile-row"><span class="profile-label">Name</span><span id="adminProfileName" class="profile-value">—</span></div>
-                  <div class="profile-row"><span class="profile-label">Email</span><span id="adminProfileEmail" class="profile-value">—</span></div>
-                  <div class="profile-row"><span class="profile-label">Role</span><span class="profile-value">Administrator</span></div>
+              <div class="admin-profile-card">
+                <div class="apc-banner"></div>
+                <div class="apc-body">
+                  <div class="apc-avatar" id="adminAvatarCircle">A</div>
+                  <div class="apc-info">
+                    <h2 id="adminProfileName" class="apc-name">—</h2>
+                    <span class="apc-role-badge">Administrator</span>
+                  </div>
                 </div>
-            </div>
+                <div class="apc-details">
+                  <div class="apc-detail-item">
+                    <span class="apc-detail-icon">✉️</span>
+                    <div>
+                      <div class="apc-detail-label">Email Address</div>
+                      <div class="apc-detail-value" id="adminProfileEmail">—</div>
+                    </div>
+                  </div>
+                  <div class="apc-detail-item">
+                    <span class="apc-detail-icon">🛡️</span>
+                    <div>
+                      <div class="apc-detail-label">Access Level</div>
+                      <div class="apc-detail-value">Full Access</div>
+                    </div>
+                  </div>
+                  <div class="apc-detail-item">
+                    <span class="apc-detail-icon">🏢</span>
+                    <div>
+                      <div class="apc-detail-label">Department</div>
+                      <div class="apc-detail-value">Management</div>
+                    </div>
+                  </div>
+                  <div class="apc-detail-item">
+                    <span class="apc-detail-icon">📅</span>
+                    <div>
+                      <div class="apc-detail-label">System</div>
+                      <div class="apc-detail-value">Employee Management System</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </section>
 
             <!-- ANALYTICS -->
@@ -339,6 +350,92 @@
             </section>
 
         </main>
+        </div>
+
+        <!-- VIEW EMPLOYEE MODAL -->
+        <div id="viewEmpModal" class="modal">
+          <div class="modal-card" style="width:min(96vw,680px);max-height:90vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+              <h3 style="margin:0;font-size:18px;font-weight:700;color:#3b82f6;">Employee Details</h3>
+              <button id="viewEmpClose" class="btn danger" style="padding:4px 12px;">✕</button>
+            </div>
+
+            <!-- Top banner -->
+            <div class="vemp-banner">
+              <div class="vemp-avatar" id="vempAvatar">?</div>
+              <div class="vemp-header-info">
+                <div class="vemp-name" id="vempName">—</div>
+                <div class="vemp-sub" id="vempPosition">—</div>
+                <span class="vemp-status-badge" id="vempStatus">Active</span>
+              </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="vemp-tabs">
+              <button class="vemp-tab active" data-vsec="basic">Basic Info</button>
+              <button class="vemp-tab" data-vsec="employment">Employment</button>
+              <button class="vemp-tab" data-vsec="professional">Professional</button>
+              <button class="vemp-tab" data-vsec="bank">Bank</button>
+            </div>
+
+            <!-- Section: Basic -->
+            <div class="vemp-section active" id="vsec-basic">
+              <div class="vemp-grid">
+                <div class="vemp-field"><span class="vemp-label">Employee ID</span><span class="vemp-value" id="v-employeeId">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Full Name</span><span class="vemp-value" id="v-name">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Email</span><span class="vemp-value" id="v-email">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Phone</span><span class="vemp-value" id="v-phone">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Gender</span><span class="vemp-value" id="v-gender">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Date of Birth</span><span class="vemp-value" id="v-dob">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Blood Group</span><span class="vemp-value" id="v-bloodGroup">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Marital Status</span><span class="vemp-value" id="v-maritalStatus">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Nationality</span><span class="vemp-value" id="v-nationality">—</span></div>
+              </div>
+            </div>
+
+            <!-- Section: Employment -->
+            <div class="vemp-section" id="vsec-employment">
+              <div class="vemp-grid">
+                <div class="vemp-field"><span class="vemp-label">Employee Code</span><span class="vemp-value" id="v-employeeCode">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Department</span><span class="vemp-value" id="v-department">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Designation</span><span class="vemp-value" id="v-position">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Employment Type</span><span class="vemp-value" id="v-employmentType">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Work Location</span><span class="vemp-value" id="v-workLocation">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Reporting Manager</span><span class="vemp-value" id="v-reportingManager">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Date of Joining</span><span class="vemp-value" id="v-dateOfJoin">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Confirmation Date</span><span class="vemp-value" id="v-confirmationDate">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Status</span><span class="vemp-value" id="v-employeeStatus">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Salary</span><span class="vemp-value" id="v-salary">—</span></div>
+              </div>
+            </div>
+
+            <!-- Section: Professional -->
+            <div class="vemp-section" id="vsec-professional">
+              <div class="vemp-grid">
+                <div class="vemp-field"><span class="vemp-label">Qualification</span><span class="vemp-value" id="v-qualification">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">University</span><span class="vemp-value" id="v-university">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Passing Year</span><span class="vemp-value" id="v-passingYear">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Skills</span><span class="vemp-value" id="v-skills">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Certifications</span><span class="vemp-value" id="v-certifications">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Previous Company</span><span class="vemp-value" id="v-prevCompany">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Previous Designation</span><span class="vemp-value" id="v-prevDesignation">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Experience</span><span class="vemp-value" id="v-experience">—</span></div>
+                <div class="vemp-field" style="grid-column:1/-1"><span class="vemp-label">Resume Link</span><span class="vemp-value" id="v-resumeLink">—</span></div>
+              </div>
+            </div>
+
+            <!-- Section: Bank -->
+            <div class="vemp-section" id="vsec-bank">
+              <div class="vemp-grid">
+                <div class="vemp-field"><span class="vemp-label">Account Holder</span><span class="vemp-value" id="v-accountHolder">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Bank Name</span><span class="vemp-value" id="v-bankName">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Branch</span><span class="vemp-value" id="v-branch">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">IFSC Code</span><span class="vemp-value" id="v-ifsc">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">Account Number</span><span class="vemp-value" id="v-accountNumber">—</span></div>
+                <div class="vemp-field"><span class="vemp-label">UPI ID</span><span class="vemp-value" id="v-upiId">—</span></div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- EMPLOYEE MODAL -->
